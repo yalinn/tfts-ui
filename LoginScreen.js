@@ -21,7 +21,7 @@ function getUser(username, password) {
     if (response.ok) {
       return response.json();
     } else {
-      throw new Error('Something went wrong');
+      alert('Invalid username or password');
     }
   })
 }
@@ -32,9 +32,9 @@ const LoginScreen = ({ onLogin }) => {
 
   const handleLogin = () => {
     getUser(username, password).then((loggedInUser) => {
-      console.log(loggedInUser);
       if (loggedInUser) {
-        onLogin(loggedInUser.userType);
+        console.log(loggedInUser);
+        onLogin(loggedInUser);
       } else {
         alert('Invalid username or password');
       }

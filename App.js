@@ -6,9 +6,11 @@ import UserHomeScreen from './UserHomeScreen';
 
 const App = () => {
   const [userType, setUserType] = useState(null);
+  const [loggedInUser, setLoggedInUser] = useState(null);
 
-  const handleLogin = (loggedInUserType) => {
-    setUserType(loggedInUserType);
+  const handleLogin = (user) => {
+    setUserType(user?.userType);
+    setLoggedInUser(user)
   };
 
   return (
