@@ -11,7 +11,7 @@ const dummyUsers = [
 ];
 
 function getUser(username, password) {
-  return fetch('http://tfts.yalin.app/session', {
+  return fetch('https://tfts.yalin.app/session', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

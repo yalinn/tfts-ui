@@ -39,12 +39,13 @@ const UserDriverHomeScreen = () => {
   };
 
   const getUserCurrentLocation = async () => {
-    const permissionGranted = await requestLocationPermission();
-    if (permissionGranted) {
+    /* const permissionGranted = await requestLocationPermission();
+    if (permissionGranted) { */
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status === 'granted') {
           const location = await Location.getCurrentPositionAsync({ enableHighAccuracy: true });
+          console.log({ location })
           const { latitude, longitude } = location.coords;
           setUserLocation({ latitude, longitude });
         } else {
@@ -54,8 +55,9 @@ const UserDriverHomeScreen = () => {
       } catch (error) {
         console.error('Error fetching location: ', error);
         // Handle other location-related errors here
+        //await requestLocationPermission();
       }
-    }
+    //}
   };
 
 
