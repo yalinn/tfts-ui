@@ -1,6 +1,6 @@
-import UserPassengerHomeScreen from "@/UserPassengerHomeScreen";
-import UserDriverHomeScreen from "@/UserDriverHomeScreen";
-import UserHomeScreen from "@/UserHomeScreen";
+import UserPassengerHomeScreen from "@/components/UserPassengerHomeScreen";
+import UserDriverHomeScreen from "@/components/UserDriverHomeScreen";
+import UserHomeScreen from "@/components/UserHomeScreen";
 import { useAuth } from "@/context/AuthContext";
 import { Fragment } from "react";
 
