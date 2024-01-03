@@ -1,44 +1,32 @@
-import React, { useState } from 'react';
-import { View, TextInput, Button, StyleSheet, Image, Text } from 'react-native';
+import { useAuth } from "@/context/AuthContext";
+import { router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
 
 const dummyUsers = [
-  { username: 'User1', password: 'Pass1', userType: 'passenger' },
-  { username: 'User2', password: 'Pass2', userType: 'driver' },
-  { username: 'User3', password: 'Pass3', userType: 'admin' },
-  { username: 'Sadik', password: '12345', userType: 'passenger' },
+  { username: "User1", password: "Pass1", userType: "passenger" },
+  { username: "User2", password: "Pass2", userType: "driver" },
+  { username: "User3", password: "Pass3", userType: "admin" },
+  { username: "Sadik", password: "12345", userType: "passenger" },
 
   //Dummy user area
 ];
 
-function getUser(username, password) {
-  return fetch('https://tfts.yalin.app/session', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ username, password })
-  }).then((response) => {
-    if (response.ok) {
-      return response.json();
-    } else {
-      alert('Invalid username or password');
+const LoginScreen = () => {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const { login, user } = useAuth();
+
+  useEffect(() => {
+    if (user && user.userType) {
+      router.replace("/");
     }
-  })
-}
-
-const LoginScreen = ({ onLogin }) => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-
+  }, [user]);
   const handleLogin = () => {
-    getUser(username, password).then((loggedInUser) => {
-      if (loggedInUser) {
-        console.log(loggedInUser);
-        onLogin(loggedInUser);
-      } else {
-        alert('Invalid username or password');
-      }
-    })
+    login({ username, password }, (err) => {
+      console.log({ err });
+      alert("Invalid username or password");
+    });
     /* dummyUsers.find(
       (user) => user.username === username && user.password === password
     );
@@ -54,7 +42,7 @@ const LoginScreen = ({ onLogin }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require('./assets/TftsLogo.png')}
+          source={require("@/assets/TftsLogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
@@ -86,11 +74,11 @@ const LoginScreen = ({ onLogin }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#333333',
+    backgroundColor: "#333333",
   },
   header: {
-    backgroundColor: '#f0c54e',
-    alignItems: 'center',
+    backgroundColor: "#f0c54e",
+    alignItems: "center",
     paddingVertical: 1,
   },
   logo: {
@@ -103,21 +91,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   label: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     marginBottom: 5,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: "#ccc",
     borderRadius: 5,
-    width: '100%',
+    width: "100%",
     marginBottom: 15,
     padding: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
   },
   loginButtonContainer: {
-    width: '100%',
-    justifyContent: 'space-evenly',
+    width: "100%",
+    justifyContent: "space-evenly",
     flex: 1,
   },
 });
