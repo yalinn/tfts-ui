@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import LoginScreen from '../LoginScreen';
-import UserPassengerHomeScreen from '../UserPassengerHomeScreen';
-import UserDriverHomeScreen from '../UserDriverHomeScreen';
-import UserHomeScreen from '../UserHomeScreen';
+import LoginScreen from '@/LoginScreen';
+import UserPassengerHomeScreen from '@/UserPassengerHomeScreen';
+import UserDriverHomeScreen from '@/UserDriverHomeScreen';
+import UserHomeScreen from '@/UserHomeScreen';
 
 const App = () => {
   const [userType, setUserType] = useState(null);

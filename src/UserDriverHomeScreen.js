@@ -123,7 +123,7 @@ const UserDriverHomeScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require('./assets/TftsLogo.png')}
+          source={require('@/assets/TftsLogo.png')}
           style={styles.logo}
           resizeMode="contain"
         />
