@@ -90,9 +90,7 @@ const AuthProvider = ({ children }: Props) => {
         setUser({ ...data });
       })
       .catch(() => {
-        storeData("userData", null);
-        localStorage.removeItem("refreshToken");
-        localStorage.removeItem("accessToken");
+        storeObjectData("userData", null);
         setUser(null);
         setLoading(false);
       });
@@ -128,8 +126,7 @@ const AuthProvider = ({ children }: Props) => {
   const handleLogout = () => {
     setUser(null);
     setIsInitialized(false);
-    window.localStorage.removeItem("userData");
-    window.localStorage.removeItem("accessToken");
+    storeObjectData("userData", null);
   };
   /* 
   const handleRegister = (
