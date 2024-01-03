@@ -96,7 +96,6 @@ const AuthProvider = ({ children }: Props) => {
       });
   };
   useEffect(() => {
-    console.log({ isInitialized });
     if (user) {
       storeObjectData("userData", user);
     } else {
@@ -114,7 +113,6 @@ const AuthProvider = ({ children }: Props) => {
   ) => {
     postUser({ username: params.username, password: params.password })
       .then(async (res) => {
-        console.log({ res });
         if (res) setUser({ ...res });
         else throw new Error("Invalid credentials");
       })
