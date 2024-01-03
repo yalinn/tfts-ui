@@ -1,28 +1,14 @@
 import React, { useState } from 'react';
-import LoginScreen from '@/LoginScreen';
-import UserPassengerHomeScreen from '@/UserPassengerHomeScreen';
-import UserDriverHomeScreen from '@/UserDriverHomeScreen';
-import UserHomeScreen from '@/UserHomeScreen';
 
-const App = () => {
-  const [userType, setUserType] = useState(null);
-  const [loggedInUser, setLoggedInUser] = useState(null);
+import { Slot } from 'expo-router';
 
-  const handleLogin = (user) => {
-    setUserType(user?.userType);
-    setLoggedInUser(user)
-  };
+import { AuthProvider } from '@/context/AuthContext';
 
+export default function Root() {
+  // Set up the auth context and render our layout inside of it.
   return (
-    <React.Fragment>
-      {!userType && <LoginScreen onLogin={handleLogin} />}
-      {userType === 'passenger' && <UserPassengerHomeScreen />}
-      {userType === 'driver' && <UserDriverHomeScreen />}
-      {userType === 'admin' && <UserHomeScreen />}
-      {/* More users here!!*/}
-      
-    </React.Fragment>
+    <AuthProvider>
+      <Slot />
+    </AuthProvider>
   );
-};
-
-export default App;
+}

@@ -1,0 +1,22 @@
+import UserPassengerHomeScreen from "@/UserPassengerHomeScreen";
+import UserDriverHomeScreen from "@/UserDriverHomeScreen";
+import UserHomeScreen from "@/UserHomeScreen";
+import { useAuth } from "@/context/AuthContext";
+import { Fragment } from "react";
+
+const App = () => {
+  const { user, setUser } = useAuth();
+  const userType = user?.userType;
+  console.log({ userType });
+
+  return (
+    <Fragment>
+      {userType === "passenger" && <UserPassengerHomeScreen />}
+      {userType === "driver" && <UserDriverHomeScreen />}
+      {userType === "admin" && <UserHomeScreen />}
+      {/* More users here!!*/}
+    </Fragment>
+  );
+};
+
+export default App;
