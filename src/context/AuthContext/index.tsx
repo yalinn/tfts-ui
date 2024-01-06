@@ -1,5 +1,5 @@
 // ** React Imports
-import {
+import React, {
   createContext,
   useEffect,
   useState,
@@ -8,6 +8,7 @@ import {
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const storeData = async (key: string, value: string | null) => {
+  if (!value) return;
   try {
     await AsyncStorage.setItem(key, value);
   } catch (e) {
@@ -125,6 +126,7 @@ const AuthProvider = ({ children }: Props) => {
     setUser(null);
     setIsInitialized(false);
     storeObjectData("userData", null);
+    destroyUser();
   };
   /* 
   const handleRegister = (
@@ -148,7 +150,7 @@ const AuthProvider = ({ children }: Props) => {
   }; 
   */
 
-  const values = {
+  const values: AuthValuesType = {
     user,
     loading,
     setUser,
@@ -190,6 +192,15 @@ function getUser() {
     } else {
       return null;
     }
+  });
+}
+
+function destroyUser() {
+  return fetch("https://tfts.yalin.app/session", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
   });
 }
 
