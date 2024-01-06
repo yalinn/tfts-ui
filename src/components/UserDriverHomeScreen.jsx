@@ -1,7 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, PermissionsAndroid, Platform } from 'react-native';
-import MapView, { PROVIDER_GOOGLE, Marker } from 'react-native-maps';
-import * as Location from 'expo-location'; // Updated import for expo-location
+import React, { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  PermissionsAndroid,
+  Platform,
+} from "react-native";
+import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
+import * as Location from "expo-location"; // Updated import for expo-location
+import { useAuth } from "@/context";
 
 const UserDriverHomeScreen = () => {
   const capacity = 40;
@@ -9,25 +18,25 @@ const UserDriverHomeScreen = () => {
   const [isRouteStarted, setIsRouteStarted] = useState(false);
   const [isCarFull, setIsCarFull] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
-
+  const { logout } = useAuth();
   const requestLocationPermission = async () => {
-    if (Platform.OS === 'android') {
+    if (Platform.OS === "android") {
       try {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
           {
-            title: 'Geolocation Permission',
-            message: 'Can we access your location?',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          },
+            title: "Geolocation Permission",
+            message: "Can we access your location?",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
         );
         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          console.log('You can use Geolocation');
+          console.log("You can use Geolocation");
           return true;
         } else {
-          console.log('You cannot use Geolocation');
+          console.log("You cannot use Geolocation");
           return false;
         }
       } catch (err) {
@@ -41,25 +50,26 @@ const UserDriverHomeScreen = () => {
   const getUserCurrentLocation = async () => {
     /* const permissionGranted = await requestLocationPermission();
     if (permissionGranted) { */
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === 'granted') {
-          const location = await Location.getCurrentPositionAsync({ enableHighAccuracy: true });
-          console.log({ location })
-          const { latitude, longitude } = location.coords;
-          setUserLocation({ latitude, longitude });
-        } else {
-          console.error('Permission to access location was denied');
-          // Handle denial of location permission here
-        }
-      } catch (error) {
-        console.error('Error fetching location: ', error);
-        // Handle other location-related errors here
-        //await requestLocationPermission();
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const location = await Location.getCurrentPositionAsync({
+          enableHighAccuracy: true,
+        });
+        console.log({ location });
+        const { latitude, longitude } = location.coords;
+        setUserLocation({ latitude, longitude });
+      } else {
+        console.error("Permission to access location was denied");
+        // Handle denial of location permission here
       }
+    } catch (error) {
+      console.error("Error fetching location: ", error);
+      // Handle other location-related errors here
+      //await requestLocationPermission();
+    }
     //}
   };
-
 
   useEffect(() => {
     getUserCurrentLocation();
@@ -96,7 +106,10 @@ const UserDriverHomeScreen = () => {
   const renderIncreaseDecreaseButton = () => {
     if (isCarFull) {
       return (
-        <TouchableOpacity style={[styles.button, styles.carFullButton]} onPress={() => setIsCarFull(false)}>
+        <TouchableOpacity
+          style={[styles.button, styles.carFullButton]}
+          onPress={() => setIsCarFull(false)}
+        >
           <Text style={styles.buttonText}>Car is Full</Text>
         </TouchableOpacity>
       );
@@ -108,6 +121,9 @@ const UserDriverHomeScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity style={[styles.button]} onPress={handleDecrease}>
           <Text style={styles.buttonText}>Decrease -</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.button]} onPress={logout}>
+          <Text style={styles.buttonText}>Exit</Text>
         </TouchableOpacity>
       </View>
     );
@@ -123,14 +139,18 @@ const UserDriverHomeScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require('@/assets/TftsLogo.png')}
+          source={require("@/assets/TftsLogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
       </View>
       <View style={styles.infoTextContainer}>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}>Plate: 06 C 2000</Text>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}>Your vehicle is here</Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Plate: 06 C 2000
+        </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Your vehicle is here
+        </Text>
       </View>
       <MapView
         provider={PROVIDER_GOOGLE}
@@ -155,17 +175,22 @@ const UserDriverHomeScreen = () => {
       </MapView>
       <View style={styles.buttonContainer}>
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: '#f0c54e', width: 300 }]}
+          style={[styles.button, { backgroundColor: "#f0c54e", width: 300 }]}
           onPress={toggleRoute}
         >
           <Text style={[styles.buttonText, { fontSize: 27 }]}>
-            {isRouteStarted ? 'End Route' : 'Start Route'}
+            {isRouteStarted ? "End Route" : "Start Route"}
           </Text>
         </TouchableOpacity>
       </View>
       <View style={styles.infoContainer}>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}> Capacity: {capacity}</Text>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}>Left: {capacity - userCount} </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          {" "}
+          Capacity: {capacity}
+        </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Left: {capacity - userCount}{" "}
+        </Text>
       </View>
       {renderIncreaseDecreaseButton()}
     </View>
@@ -175,11 +200,11 @@ const UserDriverHomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#333333',
+    backgroundColor: "#333333",
   },
   header: {
-    backgroundColor: '#f0c54e',
-    alignItems: 'center',
+    backgroundColor: "#f0c54e",
+    alignItems: "center",
     paddingVertical: 10,
   },
   logo: {
@@ -190,58 +215,58 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 5,
     paddingBottom: 5,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#333333',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    backgroundColor: "#333333",
   },
   infoContainer: {
     paddingHorizontal: 20,
     paddingBottom: 10,
     paddingTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#333333',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#333333",
   },
   infoText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 20,
   },
   map: {
     flex: 1,
-    width: '100%',
-    height: '50%',
+    width: "100%",
+    height: "50%",
   },
   buttonContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingTop: 20,
   },
   controlButtonsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexDirection: "row",
+    justifyContent: "space-around",
     marginBottom: 20,
   },
   button: {
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     width: 170,
-    alignItems: 'center',
+    alignItems: "center",
     padding: 10,
     borderRadius: 8,
   },
   buttonText: {
-    color: '#333333',
+    color: "#333333",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   carFullButton: {
     width: 300,
     marginVertical: 10,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   carFullButtonText: {
-    color: '#333333',
+    color: "#333333",
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 });
 
