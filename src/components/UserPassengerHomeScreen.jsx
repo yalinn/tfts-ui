@@ -21,6 +21,7 @@ const UserPassengerHomeScreen = () => {
           source={require('@/assets/TftsLogo.png')}
           style={styles.logo}
           resizeMode="contain"
+          
         />
       </View>
       <View style={styles.infoTextContainer}>
