@@ -1,7 +1,7 @@
 import UserPassengerHomeScreen from "@/components/UserPassengerHomeScreen";
 import UserDriverHomeScreen from "@/components/UserDriverHomeScreen";
 import UserHomeScreen from "@/components/UserHomeScreen";
-import { useAuth } from "@/context";
+import { useAuth } from "@/context/AuthContext";
 import { Fragment } from "react";
 
 const App = () => {
