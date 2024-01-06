@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import { useAuth } from "@/context/AuthContext";
 
 const UserPassengerHomeScreen = () => {
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
+  const { logout } = useAuth();
 
   const toggleRegistration = () => {
     setIsRegistered((prevState) => !prevState);
@@ -37,6 +39,9 @@ const UserPassengerHomeScreen = () => {
           <Text style={[styles.buttonText, { fontSize: 20,  }]}>
             {isRegistered ? 'Unregister from Car' : 'Register to Car'}
           </Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.button]} onPress={logout}>
+          <Text style={styles.buttonText}>Exit</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.infoContainer}>
