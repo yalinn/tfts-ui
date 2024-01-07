@@ -23,6 +23,7 @@ const UserDriverHomeScreen = () => {
   useEffect(() => {
     socket.connect();
     socket.on("whereUat", (data) => {
+      console.log({ data });
       socket.emit("hereIam", {
         ...data,
         driverId: socket.id,
