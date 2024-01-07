@@ -34,7 +34,7 @@ const UserDriverHomeScreen = () => {
     return () => {
       socket.off("whereUat");
     };
-  }, []);
+  }, [userLocation]);
   const requestLocationPermission = async () => {
     if (Platform.OS === "android") {
       try {
@@ -86,15 +86,6 @@ const UserDriverHomeScreen = () => {
     }
     //}
   };
-
-  useEffect(() => {
-    const sr = setInterval(() => {
-      getUserCurrentLocation();
-    }, 1000);
-    return () => {
-      clearInterval(sr);
-    };
-  }, []);
 
   const handleIncrease = () => {
     if (!isCarFull) {

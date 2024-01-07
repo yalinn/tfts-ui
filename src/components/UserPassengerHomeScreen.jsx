@@ -23,6 +23,7 @@ const UserPassengerHomeScreen = () => {
       setFooEvents((fooEvents) => [...fooEvents, value]);
     }
     const inr = setInterval(() => {
+      console.log("emitting");
       socket.emit("whereUat");
     }, 1000);
     socket.on("hereIam", onFooEvent);
