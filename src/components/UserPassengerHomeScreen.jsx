@@ -19,13 +19,14 @@ const UserPassengerHomeScreen = () => {
       console.log({ fooEvent: value });
       setFooEvents((fooEvents) => [...fooEvents, value]);
     }
-    setInterval(() => {
+    const inr = setInterval(() => {
       socket.emit("whereUat", { routeId: id, id: socket.id });
     }, 1000);
     socket.on("hereIam", onFooEvent);
 
     return () => {
       socket.off("hereIam", onFooEvent);
+      clearInterval(inr);
     };
   }, [fooEvents]);
 
