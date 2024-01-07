@@ -5,6 +5,7 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
+  Modal,
   PermissionsAndroid,
   Modal,
   Platform,
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: "#333333",
+    backgroundColor: '#333333',
   },
   header: {
     backgroundColor: "#f0c54e",
