@@ -22,6 +22,7 @@ const UserDriverHomeScreen = () => {
   const { logout } = useAuth();
   useEffect(() => {
     socket.connect();
+    socket.emit("hello", { type: "driver" });
     socket.on("whereUat", (data) => {
       console.log({ data });
       socket.emit("hereIam", {

@@ -1,5 +1,5 @@
 import { socket } from "@/context/SocketContext/socket";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 
@@ -15,12 +15,13 @@ const UserPassengerHomeScreen = () => {
   };
   useEffect(() => {
     socket.connect();
+    socket.emit("hello", { type: "passenger" });
     function onFooEvent(value) {
       console.log({ fooEvent: value });
       setFooEvents((fooEvents) => [...fooEvents, value]);
     }
     const inr = setInterval(() => {
-      socket.emit("whereUat", { routeId: id, id: socket.id });
+      socket.emit("whereUat", { id: socket.id });
     }, 1000);
     socket.on("hereIam", onFooEvent);
 
