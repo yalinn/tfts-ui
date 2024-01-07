@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, Modal } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import { socket } from "@/context/SocketContext/socket";
+import React, { useEffect, useState } from "react";
+import { View, Text, Image, StyleSheet, TouchableOpacity,Modal } from "react-native";
+import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
+import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
 
 const UserPassengerHomeScreen = () => {
-  const capacity = 40;
+  const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
-  const [userCount, setUserCount] = useState(0);
-  const { logout } = useAuth();
+  const [userCount, setUserCount] = useState(7);
+  const [fooEvents, setFooEvents] = useState([]);
+  const [userLocation, setUserLocation] = useState(null);
+  const { logout} = useAuth();
+
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
 
@@ -23,6 +28,81 @@ const UserPassengerHomeScreen = () => {
     setIsRegistered((prevState) => !prevState);
     setUserCount((prevCount) => (isRegistered ? prevCount - 1 : prevCount + 1));
   };
+  useEffect(() => {
+    socket.connect();
+    socket.emit("hello", { type: "passenger" });
+    function onFooEvent(value) {
+      console.log({ fooEvents });
+      setFooEvents((fooEvents) => [
+        ...fooEvents.filter((event) => event.driverId !== value.driverId),
+        value,
+      ]);
+    }
+    const inr = setInterval(() => {
+      console.log("emitting");
+      socket.emit("whereUat");
+    }, 1000);
+    socket.on("hereIam", onFooEvent);
+    console.log(fooEvents);
+
+    return () => {
+      socket.off("hereIam", onFooEvent);
+      clearInterval(inr);
+    };
+  }, [fooEvents]);
+  const requestLocationPermission = async () => {
+    if (Platform.OS === "android") {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: "Geolocation Permission",
+            message: "Can we access your location?",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          console.log("You can use Geolocation");
+          return true;
+        } else {
+          console.log("You cannot use Geolocation");
+          return false;
+        }
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+    return true; // Non Android
+  };
+  const getUserCurrentLocation = async () => {
+    /* const permissionGranted = await requestLocationPermission();
+    if (permissionGranted) { */
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const location = await Location.getCurrentPositionAsync({
+          enableHighAccuracy: true,
+        });
+        console.log({ location });
+        const { latitude, longitude } = location.coords;
+        setUserLocation({ latitude, longitude });
+      } else {
+        console.error("Permission to access location was denied");
+        // Handle denial of location permission here
+      }
+    } catch (error) {
+      console.error("Error fetching location: ", error);
+      // Handle other location-related errors here
+      //await requestLocationPermission();
+    }
+    //}
+  };
+  useEffect(() => {
+    getUserCurrentLocation();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -63,29 +143,61 @@ const UserPassengerHomeScreen = () => {
       </Modal>
       </View>
       <View style={styles.infoTextContainer}>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}>Your Car is Here</Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Your Car is Here
+        </Text>
       </View>
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
-        // Map Configs
-      />
+        initialRegion={{
+          latitude: 39.85997,
+          longitude: 32.93345,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+      >
+        {userLocation && (
+          <Marker
+            coordinate={{
+              latitude: userLocation.latitude,
+              longitude: userLocation.longitude,
+            }}
+            title="Your Location"
+            description="Here you are"
+          />
+        )}
+        {fooEvents
+          .filter((foo) => foo.location)
+          .map((foo) => (
+            <Marker
+              key={foo.driverId}
+              coordinate={foo.location}
+              title={"Driver: " + foo.driverId}
+              description="Here you are"
+            />
+          ))}
+      </MapView>
       <View style={styles.buttonContainer}>
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: '#f0c54e', width: 300, marginBottom: 5 }]}
+          style={[
+            styles.button,
+            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
+          ]}
           onPress={toggleRegistration}
         >
-          <Text style={[styles.buttonText, { fontSize: 20,  }]}>
-            {isRegistered ? 'Unregister from Car' : 'Register to Car'}
+          <Text style={[styles.buttonText, { fontSize: 20 }]}>
+            {isRegistered ? "Unregister from Car" : "Register to Car"}
           </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.button]} onPress={logout}>
-          <Text style={styles.buttonText}>Exit</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.infoContainer}>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}> Capacity: {capacity}</Text>
-        <Text style={[styles.infoText, { color: '#f0c54e' }]}>Left: {capacity - userCount} </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Capacity: {capacity}
+        </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Left: {capacity - userCount}{" "}
+        </Text>
       </View>
     </View>
   );
@@ -138,11 +250,11 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: '#333333',
+    backgroundColor: "#333333",
   },
   header: {
-    backgroundColor: '#f0c54e',
-    alignItems: 'center',
+    backgroundColor: "#f0c54e",
+    alignItems: "center",
     paddingVertical: 10,
   },
   logo: {
@@ -153,44 +265,44 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 5,
     paddingBottom: 5,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    backgroundColor: '#333333',
+    flexDirection: "row",
+    justifyContent: "center",
+    backgroundColor: "#333333",
   },
   infoContainer: {
     paddingHorizontal: 20,
     paddingBottom: 10,
     paddingTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#333333',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#333333",
     marginBottom: 5,
   },
   infoText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 20,
   },
   map: {
     flex: 1,
-    width: '100%',
-    height: '50%',
+    width: "100%",
+    height: "50%",
   },
   buttonContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingTop: 20,
   },
   button: {
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     width: 170,
-    alignItems: 'center',
+    alignItems: "center",
     padding: 10,
     borderRadius: 8,
   },
   buttonText: {
-    color: '#333333',
+    color: "#333333",
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
 });
 
