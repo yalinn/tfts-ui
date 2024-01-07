@@ -72,7 +72,7 @@ const UserDriverHomeScreen = () => {
         const location = await Location.getCurrentPositionAsync({
           enableHighAccuracy: true,
         });
-        console.log({ location });
+        //console.log({ location });
         const { latitude, longitude } = location.coords;
         setUserLocation({ latitude, longitude });
       } else {
@@ -88,7 +88,12 @@ const UserDriverHomeScreen = () => {
   };
 
   useEffect(() => {
-    getUserCurrentLocation();
+    const sr = setInterval(() => {
+      getUserCurrentLocation();
+    }, 1000);
+    return () => {
+      clearInterval(sr);
+    };
   }, []);
 
   const handleIncrease = () => {

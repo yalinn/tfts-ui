@@ -1,13 +1,15 @@
 import { socket } from "@/context/SocketContext/socket";
 import React, { useEffect, useState } from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
-import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
+import * as Location from "expo-location"; // Updated import for expo-location
 
 const UserPassengerHomeScreen = () => {
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
   const [fooEvents, setFooEvents] = useState([]);
+  const [userLocation, setUserLocation] = useState(null);
 
   const toggleRegistration = () => {
     setIsRegistered((prevState) => !prevState);
@@ -21,7 +23,7 @@ const UserPassengerHomeScreen = () => {
       setFooEvents((fooEvents) => [...fooEvents, value]);
     }
     const inr = setInterval(() => {
-      socket.emit("whereUat", { id: socket.id });
+      socket.emit("whereUat");
     }, 1000);
     socket.on("hereIam", onFooEvent);
 
@@ -30,6 +32,59 @@ const UserPassengerHomeScreen = () => {
       clearInterval(inr);
     };
   }, [fooEvents]);
+  const requestLocationPermission = async () => {
+    if (Platform.OS === "android") {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: "Geolocation Permission",
+            message: "Can we access your location?",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          console.log("You can use Geolocation");
+          return true;
+        } else {
+          console.log("You cannot use Geolocation");
+          return false;
+        }
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+    return true; // Non Android
+  };
+  const getUserCurrentLocation = async () => {
+    /* const permissionGranted = await requestLocationPermission();
+    if (permissionGranted) { */
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const location = await Location.getCurrentPositionAsync({
+          enableHighAccuracy: true,
+        });
+        console.log({ location });
+        const { latitude, longitude } = location.coords;
+        setUserLocation({ latitude, longitude });
+      } else {
+        console.error("Permission to access location was denied");
+        // Handle denial of location permission here
+      }
+    } catch (error) {
+      console.error("Error fetching location: ", error);
+      // Handle other location-related errors here
+      //await requestLocationPermission();
+    }
+    //}
+  };
+  useEffect(() => {
+    getUserCurrentLocation();
+  }, []);
 
   return (
     <View style={styles.container}>
