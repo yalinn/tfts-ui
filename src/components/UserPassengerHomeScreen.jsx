@@ -19,8 +19,11 @@ const UserPassengerHomeScreen = () => {
     socket.connect();
     socket.emit("hello", { type: "passenger" });
     function onFooEvent(value) {
-      console.log({ fooEvent: value });
-      setFooEvents((fooEvents) => [...fooEvents, value]);
+      console.log({ fooEvents });
+      setFooEvents((fooEvents) => [
+        ...fooEvents.filter((event) => event.driverId !== value.driverId),
+        value,
+      ]);
     }
     const inr = setInterval(() => {
       console.log("emitting");
@@ -104,8 +107,34 @@ const UserPassengerHomeScreen = () => {
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
-        // Map Configs
-      />
+        initialRegion={{
+          latitude: 39.85997,
+          longitude: 32.93345,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+      >
+        {userLocation && (
+          <Marker
+            coordinate={{
+              latitude: userLocation.latitude,
+              longitude: userLocation.longitude,
+            }}
+            title="Your Location"
+            description="Here you are"
+          />
+        )}
+        {fooEvents
+          .filter((foo) => foo.location)
+          .map((foo) => (
+            <Marker
+              key={foo.driverId}
+              coordinate={foo.location}
+              title={"Driver: " + foo.driverId}
+              description="Here you are"
+            />
+          ))}
+      </MapView>
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[
@@ -121,7 +150,6 @@ const UserPassengerHomeScreen = () => {
       </View>
       <View style={styles.infoContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          {" "}
           Capacity: {capacity}
         </Text>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
