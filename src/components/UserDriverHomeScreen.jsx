@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Modal,
   PermissionsAndroid,
-  Modal,
   Platform,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
