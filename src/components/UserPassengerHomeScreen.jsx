@@ -1,3 +1,4 @@
+import { socket } from '@/context/SocketContext/socket';
 import React, { useState } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
@@ -6,11 +7,26 @@ const UserPassengerHomeScreen = () => {
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
+  const [fooEvents, setFooEvents] = useState([]);
 
   const toggleRegistration = () => {
     setIsRegistered((prevState) => !prevState);
     setUserCount((prevCount) => (isRegistered ? prevCount - 1 : prevCount + 1));
   };
+  useEffect(() => {
+      socket.connect();
+      function onFooEvent(value) {
+          console.log(value);
+          setFooEvents((fooEvents) => [...fooEvents, value]);
+      }
+
+      socket.on("hereIam", onFooEvent);
+
+      return () => {
+          socket.off("hereIam", onFooEvent);
+      }
+
+  }, [fooEvents]);
 
   return (
     <View style={styles.container}>

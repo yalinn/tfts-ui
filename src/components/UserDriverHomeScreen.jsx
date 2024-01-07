@@ -11,6 +11,7 @@ import {
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
+import { socket } from "@/context/SocketContext/socket";
 
 const UserDriverHomeScreen = () => {
   const capacity = 40;
@@ -19,6 +20,19 @@ const UserDriverHomeScreen = () => {
   const [isCarFull, setIsCarFull] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
   const { logout } = useAuth();
+  useEffect(() => {
+    socket.connect();
+    socket.on("whereUat", (data) => {
+      socket.emit("hereIam", {
+        ...data,
+        driverId: socket.id,
+        location: userLocation,
+      });
+    });
+    return () => {
+      socket.off("whereUat");
+    };
+  }, []);
   const requestLocationPermission = async () => {
     if (Platform.OS === "android") {
       try {
