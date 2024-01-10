@@ -11,8 +11,8 @@ import {
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
-import { useAuth } from "@/context/AuthContext";
-import { socket } from "@/context/SocketContext/socket";
+import { useAuth } from "@/contexts/AuthContext";
+import { socket } from "@/contexts/SocketContext/socket";
 
 const UserDriverHomeScreen = () => {
   const capacity = 40;
