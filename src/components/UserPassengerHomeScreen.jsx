@@ -1,18 +1,24 @@
 import { socket } from "@/contexts/SocketContext/socket";
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, StyleSheet, TouchableOpacity,Modal } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+} from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
-import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/contexts/AuthContext";
+import { useLocation } from "@/contexts/Location";
 
 const UserPassengerHomeScreen = () => {
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
   const [fooEvents, setFooEvents] = useState([]);
-  const [userLocation, setUserLocation] = useState(null);
-  const { logout} = useAuth();
-
+  const { location } = useLocation();
+  const { logout } = useAuth();
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
 
@@ -50,97 +56,48 @@ const UserPassengerHomeScreen = () => {
       clearInterval(inr);
     };
   }, [fooEvents]);
-  const requestLocationPermission = async () => {
-    if (Platform.OS === "android") {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          {
-            title: "Geolocation Permission",
-            message: "Can we access your location?",
-            buttonNeutral: "Ask Me Later",
-            buttonNegative: "Cancel",
-            buttonPositive: "OK",
-          }
-        );
-        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          console.log("You can use Geolocation");
-          return true;
-        } else {
-          console.log("You cannot use Geolocation");
-          return false;
-        }
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-    return true; // Non Android
-  };
-  const getUserCurrentLocation = async () => {
-    /* const permissionGranted = await requestLocationPermission();
-    if (permissionGranted) { */
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status === "granted") {
-        const location = await Location.getCurrentPositionAsync({
-          enableHighAccuracy: true,
-        });
-        console.log({ location });
-        const { latitude, longitude } = location.coords;
-        setUserLocation({ latitude, longitude });
-      } else {
-        console.error("Permission to access location was denied");
-        // Handle denial of location permission here
-      }
-    } catch (error) {
-      console.error("Error fetching location: ", error);
-      // Handle other location-related errors here
-      //await requestLocationPermission();
-    }
-    //}
-  };
-  useEffect(() => {
-    getUserCurrentLocation();
-  }, []);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require('@/assets/TftsLogo.png')}
+          source={require("@/assets/TftsLogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
-  <View style={styles.iconContainer}>
-    <Image
-      source={require('@/assets/UserIcon.png')}
-      style={styles.userIcon}
-      resizeMode="contain"
-    />
-  </View>
-</TouchableOpacity>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={isPopUpVisible}
-        onRequestClose={closePopUp}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
-              <Text style={styles.closeText}>X</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
-              <Text style={styles.optionText}>Settings</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
-              <Text style={styles.optionText}>Logout</Text>
-            </TouchableOpacity>
+        <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+          <View style={styles.iconContainer}>
+            <Image
+              source={require("@/assets/UserIcon.png")}
+              style={styles.userIcon}
+              resizeMode="contain"
+            />
           </View>
-        </View>
-      </Modal>
+        </TouchableOpacity>
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={isPopUpVisible}
+          onRequestClose={closePopUp}
+        >
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+              <TouchableOpacity onPress={closePopUp}>
+                <Text style={styles.closeText}>X</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  /*Settings Logic */
+                }}
+              >
+                <Text style={styles.optionText}>Settings</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={logout}>
+                <Text style={styles.optionText}>Logout</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
       </View>
       <View style={styles.infoTextContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
@@ -157,11 +114,11 @@ const UserPassengerHomeScreen = () => {
           longitudeDelta: 0.0421,
         }}
       >
-        {userLocation && (
+        {location && (
           <Marker
             coordinate={{
-              latitude: userLocation.latitude,
-              longitude: userLocation.longitude,
+              latitude: location.latitude,
+              longitude: location.longitude,
             }}
             title="Your Location"
             description="Here you are"
@@ -205,16 +162,16 @@ const UserPassengerHomeScreen = () => {
 
 const styles = StyleSheet.create({
   popupTrigger: {
-    position: 'absolute',
+    position: "absolute",
     top: 15,
     right: 20,
     zIndex: 999,
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     padding: 10,
     borderRadius: 5,
   },
   iconContainer: {
-    marginBottom: 10, 
+    marginBottom: 10,
   },
   userIcon: {
     width: 50,
@@ -222,16 +179,16 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
     marginTop: 30,
     marginRight: 20,
   },
   modalView: {
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     borderRadius: 5,
     padding: 10,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -241,7 +198,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   closeText: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     fontSize: 18,
   },
   optionText: {
