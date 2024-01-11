@@ -5,8 +5,8 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
-  PermissionsAndroid,
   Modal,
+  PermissionsAndroid,
   Platform,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
@@ -15,11 +15,12 @@ import { useAuth } from "@/context/AuthContext";
 import { socket } from "@/context/SocketContext/socket";
 
 const UserDriverHomeScreen = () => {
-  const capacity = 40;
+  const capacity = 10;
   const [userCount, setUserCount] = useState(0);
   const [isRouteStarted, setIsRouteStarted] = useState(false);
   const [isCarFull, setIsCarFull] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
+  const [region, setRegion] = useState(null);
   const { logout } = useAuth();
   useEffect(() => {
     socket.connect();
@@ -31,6 +32,12 @@ const UserDriverHomeScreen = () => {
         driverId: socket.id,
         location: userLocation,
       });
+      setRegion({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.015,
+        longitudeDelta: 0.015,
+      })
     });
     return () => {
       socket.off("whereUat");
@@ -76,6 +83,12 @@ const UserDriverHomeScreen = () => {
         //console.log({ location });
         const { latitude, longitude } = location.coords;
         setUserLocation({ latitude, longitude });
+        setRegion({
+          latitude,
+          longitude,
+          latitudeDelta: 0.015,
+          longitudeDelta: 0.015,
+        });
       } else {
         console.error("Permission to access location was denied");
         // Handle denial of location permission here
@@ -145,9 +158,6 @@ const UserDriverHomeScreen = () => {
         <TouchableOpacity style={[styles.button]} onPress={handleDecrease}>
           <Text style={styles.buttonText}>Decrease -</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.button]} onPress={logout}>
-          <Text style={styles.buttonText}>Exit</Text>
-        </TouchableOpacity>
       </View>
     );
   };
@@ -208,11 +218,12 @@ const UserDriverHomeScreen = () => {
         provider={PROVIDER_GOOGLE}
         style={styles.map}
         initialRegion={{
-          latitude: 39.85997,
-          longitude: 32.93345,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          latitude: 39.92113,
+          longitude: 32.85399,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
         }}
+        region={region}
       >
         {userLocation && (
           <Marker
@@ -296,7 +307,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: "#333333",
+    backgroundColor: '#333333',
   },
   header: {
     backgroundColor: "#f0c54e",

@@ -11,6 +11,7 @@ const UserPassengerHomeScreen = () => {
   const [userCount, setUserCount] = useState(7);
   const [fooEvents, setFooEvents] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
+  const [region, setRegion] = useState(null);
   const { logout} = useAuth();
 
 
@@ -89,6 +90,12 @@ const UserPassengerHomeScreen = () => {
         console.log({ location });
         const { latitude, longitude } = location.coords;
         setUserLocation({ latitude, longitude });
+        setRegion({
+        latitude,
+        longitude,
+        latitudeDelta: 0.015,
+        longitudeDelta: 0.015,
+      });
       } else {
         console.error("Permission to access location was denied");
         // Handle denial of location permission here
@@ -151,11 +158,12 @@ const UserPassengerHomeScreen = () => {
         provider={PROVIDER_GOOGLE}
         style={styles.map}
         initialRegion={{
-          latitude: 39.85997,
-          longitude: 32.93345,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          latitude: 39.92113,
+          longitude: 32.85399,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
         }}
+        region={region} // Set the region to focus on user's location
       >
         {userLocation && (
           <Marker
