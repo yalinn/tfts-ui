@@ -3,15 +3,6 @@ import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
 
-const dummyUsers = [
-  { username: "User1", password: "Pass1", userType: "passenger" },
-  { username: "User2", password: "Pass2", userType: "driver" },
-  { username: "User3", password: "Pass3", userType: "admin" },
-  { username: "Sadik", password: "12345", userType: "passenger" },
-
-  //Dummy user area
-];
-
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");

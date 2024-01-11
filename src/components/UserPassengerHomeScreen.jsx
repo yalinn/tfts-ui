@@ -18,7 +18,19 @@ const UserPassengerHomeScreen = () => {
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
   const [fooEvents, setFooEvents] = useState([]);
-  const { location } = useLocation();
+  const [userLocation, setUserLocation] = useState(null);
+  const [region, setRegion] = useState(null);
+  const { logout } = useAuth();
+
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+
+  const openPopUp = () => {
+    setIsPopUpVisible(true);
+  };
+
+  const closePopUp = () => {
+    setIsPopUpVisible(false);
+  };
 
   const toggleRegistration = () => {
     setIsRegistered((prevState) => !prevState);
@@ -46,6 +58,65 @@ const UserPassengerHomeScreen = () => {
       clearInterval(inr);
     };
   }, [fooEvents]);
+  const requestLocationPermission = async () => {
+    if (Platform.OS === "android") {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: "Geolocation Permission",
+            message: "Can we access your location?",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          console.log("You can use Geolocation");
+          return true;
+        } else {
+          console.log("You cannot use Geolocation");
+          return false;
+        }
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+    return true; // Non Android
+  };
+  const getUserCurrentLocation = async () => {
+    /* const permissionGranted = await requestLocationPermission();
+    if (permissionGranted) { */
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const location = await Location.getCurrentPositionAsync({
+          enableHighAccuracy: true,
+        });
+        console.log({ location });
+        const { latitude, longitude } = location.coords;
+        setUserLocation({ latitude, longitude });
+        setRegion({
+          latitude,
+          longitude,
+          latitudeDelta: 0.015,
+          longitudeDelta: 0.015,
+        });
+      } else {
+        console.error("Permission to access location was denied");
+        // Handle denial of location permission here
+      }
+    } catch (error) {
+      console.error("Error fetching location: ", error);
+      // Handle other location-related errors here
+      //await requestLocationPermission();
+    }
+    //}
+  };
+  useEffect(() => {
+    getUserCurrentLocation();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -59,11 +130,12 @@ const UserPassengerHomeScreen = () => {
         provider={PROVIDER_GOOGLE}
         style={styles.map}
         initialRegion={{
-          latitude: 39.85997,
-          longitude: 32.93345,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          latitude: 39.92113,
+          longitude: 32.85399,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
         }}
+        region={region} // Set the region to focus on user's location
       >
         {location && (
           <Marker

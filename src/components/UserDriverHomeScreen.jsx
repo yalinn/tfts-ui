@@ -6,6 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
+  PermissionsAndroid,
+  Platform,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 
@@ -14,12 +16,13 @@ import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 
 const UserDriverHomeScreen = () => {
-  const capacity = 40;
+  const capacity = 10;
   const [userCount, setUserCount] = useState(0);
   const [isRouteStarted, setIsRouteStarted] = useState(false);
   const [isCarFull, setIsCarFull] = useState(false);
-  const { location, getUserCurrentLocation } = useLocation();
-
+  const [userLocation, setUserLocation] = useState(null);
+  const [region, setRegion] = useState(null);
+  const { logout } = useAuth();
   useEffect(() => {
     socket.connect();
     socket.emit("hello", { type: "driver" });
@@ -30,11 +33,74 @@ const UserDriverHomeScreen = () => {
         driverId: socket.id,
         location: location,
       });
+      setRegion({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.015,
+        longitudeDelta: 0.015,
+      })
     });
     return () => {
       socket.off("whereUat");
     };
-  }, [location]);
+  }, [userLocation]);
+  const requestLocationPermission = async () => {
+    if (Platform.OS === "android") {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: "Geolocation Permission",
+            message: "Can we access your location?",
+            buttonNeutral: "Ask Me Later",
+            buttonNegative: "Cancel",
+            buttonPositive: "OK",
+          }
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          console.log("You can use Geolocation");
+          return true;
+        } else {
+          console.log("You cannot use Geolocation");
+          return false;
+        }
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+    return true; // Non Android
+  };
+
+  const getUserCurrentLocation = async () => {
+    /* const permissionGranted = await requestLocationPermission();
+    if (permissionGranted) { */
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const location = await Location.getCurrentPositionAsync({
+          enableHighAccuracy: true,
+        });
+        //console.log({ location });
+        const { latitude, longitude } = location.coords;
+        setUserLocation({ latitude, longitude });
+        setRegion({
+          latitude,
+          longitude,
+          latitudeDelta: 0.015,
+          longitudeDelta: 0.015,
+        });
+      } else {
+        console.error("Permission to access location was denied");
+        // Handle denial of location permission here
+      }
+    } catch (error) {
+      console.error("Error fetching location: ", error);
+      // Handle other location-related errors here
+      //await requestLocationPermission();
+    }
+    //}
+  };
 
   const handleIncrease = () => {
     if (!isCarFull) {
@@ -64,6 +130,45 @@ const UserDriverHomeScreen = () => {
     }
   };
 
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+
+  const openPopUp = () => {
+    setIsPopUpVisible(true);
+  };
+
+  const closePopUp = () => {
+    setIsPopUpVisible(false);
+  };
+
+  const renderIncreaseDecreaseButton = () => {
+    if (isCarFull) {
+      return (
+        <TouchableOpacity
+          style={[styles.button, styles.carFullButton]}
+          onPress={() => setIsCarFull(false)}
+        >
+          <Text style={styles.buttonText}>Car is Full</Text>
+        </TouchableOpacity>
+      );
+    }
+    return (
+      <View style={styles.controlButtonsContainer}>
+        <TouchableOpacity style={[styles.button]} onPress={handleIncrease}>
+          <Text style={styles.buttonText}>Increase +</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.button]} onPress={handleDecrease}>
+          <Text style={styles.buttonText}>Decrease -</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  useEffect(() => {
+    if (isRouteStarted) {
+      getUserCurrentLocation();
+    }
+  }, [isRouteStarted]);
+
   return (
     <View style={styles.container}>
       <AppHeader />
@@ -79,11 +184,12 @@ const UserDriverHomeScreen = () => {
         provider={PROVIDER_GOOGLE}
         style={styles.map}
         initialRegion={{
-          latitude: 39.85997,
-          longitude: 32.93345,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+          latitude: 39.92113,
+          longitude: 32.85399,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
         }}
+        region={region}
       >
         {location && (
           <Marker
@@ -156,7 +262,7 @@ const IncreaseDecreaseButton = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#333333",
+    backgroundColor: '#333333',
   },
   infoTextContainer: {
     paddingHorizontal: 20,
