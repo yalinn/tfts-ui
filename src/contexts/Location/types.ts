@@ -9,4 +9,5 @@ export type LocationCtxOptions = {
   setLoading: (value: boolean) => void;
   isInitialized: boolean;
   setIsInitialized: (value: boolean) => void;
+  getUserCurrentLocation: (errCallback?: ErrCallbackType) => void;
 };

@@ -5,7 +5,7 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
-  Modal
+  Modal,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,7 +17,7 @@ const UserDriverHomeScreen = () => {
   const [userCount, setUserCount] = useState(0);
   const [isRouteStarted, setIsRouteStarted] = useState(false);
   const [isCarFull, setIsCarFull] = useState(false);
-  const { location } = useLocation();
+  const { location, getUserCurrentLocation } = useLocation();
 
   const { logout } = useAuth();
   useEffect(() => {

@@ -22,6 +22,7 @@ const defaultProvider: LocationCtxOptions = {
   setIsInitialized: () => null,
   loading: true,
   setLoading: () => null,
+  getUserCurrentLocation: () => null,
 };
 
 const LocationContext = createContext(defaultProvider);
@@ -104,6 +105,7 @@ const LocationProvider = ({ children }: Props) => {
     setPermissionGranted,
     isInitialized,
     setIsInitialized,
+    getUserCurrentLocation
   };
 
   return (
