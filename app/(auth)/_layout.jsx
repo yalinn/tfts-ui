@@ -11,7 +11,6 @@ import { LocationProvider } from "@/contexts/Location";
 export default function AppLayout() {
   const { user, loading } = useAuth();
 
-  // You can keep the splash screen open, or render a loading screen like we do here.
   // ** BURASI DEĞİŞECEK
   if (loading) {
     return <Text>Loading...</Text>;
