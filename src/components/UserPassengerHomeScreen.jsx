@@ -23,7 +23,19 @@ const UserPassengerHomeScreen = () => {
   const { logout } = useAuth();
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+  const [isNotificationModalVisible, setIsNotificationModalVisible] = useState(false);
+  const [selectedNotificationType, setSelectedNotificationType] = useState(null);
 
+  const handleSelectNotificationType = (type) => {
+    setSelectedNotificationType(type);
+  };
+
+  const handleSendNotification = () => {
+    // Send the notification here
+    console.log(`Sending ${selectedNotificationType} notification`);
+    setSelectedNotificationType(null);
+    setIsPopUpVisible(false);
+  };
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
@@ -158,19 +170,6 @@ const UserPassengerHomeScreen = () => {
             />
           ))}
       </MapView>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={[
-            styles.button,
-            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
-          ]}
-          onPress={toggleRegistration}
-        >
-          <Text style={[styles.buttonText, { fontSize: 20 }]}>
-            {isRegistered ? "Unregister from Car" : "Register to Car"}
-          </Text>
-        </TouchableOpacity>
-      </View>
       <View style={styles.infoContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Capacity: {capacity}
@@ -178,6 +177,81 @@ const UserPassengerHomeScreen = () => {
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Left: {capacity - userCount}{" "}
         </Text>
+      </View>
+      <Modal
+      animationType="fade"
+      transparent={true}
+      visible={isPopUpVisible}
+      onRequestClose={closePopUp}
+    >
+      <View style={styles.centeredView}>
+        <View style={styles.modalView}>
+          <TouchableOpacity onPress={closePopUp}>
+            <Text style={styles.closeText}>X</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+            <Text style={styles.optionText}>Settings</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={logout}>
+            <Text style={styles.optionText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={isNotificationModalVisible}
+      onRequestClose={() => setIsNotificationModalVisible(false)}
+    >
+      <View style={styles.notificationModalCenteredView}>
+        <View style={styles.notificationModalView}>
+        <TouchableOpacity onPress={() => setIsNotificationModalVisible(false)}>
+            <Text style={styles.closeText}>X</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 1')}>
+            <Text style={styles.optionText}>Type 1</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 2')}>
+            <Text style={styles.optionText}>Type 2</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 3')}>
+            <Text style={styles.optionText}>Type 3</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 4')}>
+            <Text style={styles.optionText}>Type 4</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleSendNotification} disabled={!selectedNotificationType}>
+            <Text style={styles.optionText}>Send Notification</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+      <View style={styles.button1Container}>
+        <TouchableOpacity
+          style={[
+            styles.button1,
+            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
+          ]}
+          onPress={toggleRegistration}
+        >
+          <Text style={[styles.button1Text, { fontSize: 20 }]}>
+            {isRegistered ? "Unregister from Car" : "Register to Car"}
+          </Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.button2Container}>
+        <TouchableOpacity
+          style={[
+            styles.button2,
+            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
+          ]}
+          onPress={() => setIsNotificationModalVisible((prev) => !prev)}
+        >
+          <Text style={[styles.button2Text, { fontSize: 20 }]}>
+            Emergency Problem?
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -207,7 +281,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 10,
+    paddingBottom: 5,
     paddingTop: 10,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -224,21 +298,57 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "50%",
   },
-  buttonContainer: {
+  button1Container: {
     alignItems: "center",
-    paddingTop: 20,
+    
   },
-  button: {
+  button1: {
     backgroundColor: "#f0c54e",
     width: 170,
     alignItems: "center",
     padding: 10,
     borderRadius: 8,
   },
-  buttonText: {
+  button1Text: {
     color: "#333333",
     fontSize: 18,
     fontWeight: "bold",
+  },
+  button2Container: {
+    alignItems: "center",
+    paddingTop: 5,
+    paddingBottom: 5,
+  },
+  button2: {
+    backgroundColor: "#f0c54e",
+    width: 170,
+    alignItems: "center",
+    padding: 10,
+    borderRadius: 8,
+  },
+  button2Text: {
+    color: "#333333",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  notificationModalCenteredView: {
+    position: 'absolute',
+    bottom: 100, // Adjust this value as needed
+    right: 20,
+    alignItems: 'flex-end',
+  },
+  notificationModalView: {
+    backgroundColor: '#f0c54e',
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
 
