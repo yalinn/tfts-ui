@@ -55,7 +55,15 @@ const LoginScreen = () => {
           secureTextEntry
         />
         <View style={styles.loginButtonContainer}>
-          <Button title="Login" onPress={handleLogin} color="#f0c54e" />
+        <Button title="Login" onPress={handleLogin} color="#f0c54e" />
+        </View>
+        <View>
+        <Text style={styles.orText} >
+          Or
+        </Text>
+        <View style={styles.registerButtonContainer}>
+        <Button title="Register" onPress={() => router.replace("/register")} color="#f0c54e" />
+        </View>
         </View>
       </View>
     </View>
@@ -96,8 +104,18 @@ const styles = StyleSheet.create({
   },
   loginButtonContainer: {
     width: "100%",
-    justifyContent: "space-evenly",
-    flex: 1,
+    height: 50,
+    marginTop: 100,
+  },
+  orText: {
+    color: "#FFFFFF",
+    marginBottom: 20,
+    fontSize: 16,
+    textAlign: "center",
+  },
+  registerButtonContainer: {
+    width: "100%",
+    flexGrow: 1,
   },
 });
 
