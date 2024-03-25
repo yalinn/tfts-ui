@@ -50,15 +50,6 @@ const UserAdminHomeScreen = () => {
     }, 1000);
     socket.on("hereIam", onFooEvent);
     console.log(fooEvents);
-    console.log(
-      dummyNotifications.map((dummy) => ({
-        ...dummy,
-        date:
-          new Date(dummy.date * 1000).toLocaleDateString() +
-          " " +
-          new Date(dummy.date * 1000).toLocaleTimeString(),
-      }))
-    );
 
     return () => {
       socket.off("hereIam", onFooEvent);
