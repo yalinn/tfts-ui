@@ -1,13 +1,13 @@
-import { socket } from "@/context/SocketContext/socket";
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, StyleSheet, TouchableOpacity,Modal } from "react-native";
-import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
-import * as Location from "expo-location"; // Updated import for expo-location
+import { View, Text, Image, StyleSheet, TouchableOpacity,Modal,FlatList } from "react-native";
 import { useAuth } from "@/context/AuthContext";
 
 const AdminNotificationsScreen = () => {
   const { logout } = useAuth();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+
+  const [sortType, setSortType] = useState(null);
+  const [sortAsc, setSortAsc] = useState(true);
 
   const openPopUp = () => {
     setIsPopUpVisible(true);
@@ -78,6 +78,49 @@ const AdminNotificationsScreen = () => {
       notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
     },
   ];
+
+  const sortedNotifications = [...dummyNotifications].sort((a, b) => {
+    if (sortType === null) return 0;
+
+    let comparison = 0;
+    if (a[sortType] > b[sortType]) {
+      comparison = 1;
+    } else if (a[sortType] < b[sortType]) {
+      comparison = -1;
+    }
+
+    return sortAsc ? comparison : -comparison;
+  });
+
+  const getTimePassed = (timestamp) => {
+    const now = Date.now();
+    const timePassed = now - timestamp * 1000; // convert timestamp to milliseconds
+    const secondsPassed = Math.floor(timePassed / 1000);
+  
+    if (secondsPassed < 60) {
+      return `${secondsPassed} seconds ago`;
+    }
+    const minutesPassed = Math.floor(secondsPassed / 60);
+    if (minutesPassed < 60) {
+      return `${minutesPassed} minutes ago`;
+    }
+    const hoursPassed = Math.floor(minutesPassed / 60);
+    if (hoursPassed < 24) {
+      return `${hoursPassed} hours ago`;
+    }
+    const daysPassed = Math.floor(hoursPassed / 24);
+    return `${daysPassed} days ago`;
+  };
+
+  const renderItem = ({ item }) => (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 10 }}>
+      <Text style={{ fontSize: 18 }}>{item.type}</Text>
+      <Text style={{ fontSize: 18 }}>{getTimePassed(item.date)}</Text>
+      <Text style={{ fontSize: 18 }}>{item.route}</Text>
+    </View>
+  );
+
+
     return (
       <View style={styles.container}>
         <View style={styles.header}>
@@ -116,6 +159,23 @@ const AdminNotificationsScreen = () => {
         </View>
       </Modal>
       </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 10, backgroundColor: '#f0c54e' }}>
+        <TouchableOpacity onPress={() => { setSortType('type'); setSortAsc(!sortAsc); }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Type</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => { setSortType('date'); setSortAsc(!sortAsc); }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Time</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => { setSortType('route'); setSortAsc(!sortAsc); }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Route</Text>
+        </TouchableOpacity>
+      </View>
+      <FlatList
+        data={sortedNotifications}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        contentContainerStyle={{ backgroundColor: '#d7a948'}}
+      />
       </View>
     );
   };
@@ -123,16 +183,14 @@ const AdminNotificationsScreen = () => {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      alignItems: 'center',
-      justifyContent: 'flex',
       backgroundColor: '#333333',
     },
     header: {
       backgroundColor: '#f0c54e',
+      display: 'flex',
+      justifyContent: 'space-between',
       alignItems: 'center',
       fontSize: 24,
-      fontWeight: 'bold',
-      marginBottom: 20,
       paddingVertical: 10,
     },
     logo: {
@@ -142,7 +200,7 @@ const AdminNotificationsScreen = () => {
     popupTrigger: {
       position: 'absolute',
       top: 15,
-      right: 20,
+      right: 0,
       zIndex: 999,
       backgroundColor: '#f0c54e',
       padding: 10,
