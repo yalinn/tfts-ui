@@ -81,11 +81,40 @@ const AdminNotificationsScreen = () => {
       <View style={styles.container}>
         <View style={styles.header}>
         <Image
-            source={require('@/assets/TftsLogo.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          source={require('@/assets/TftsLogo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+  <View style={styles.iconContainer}>
+    <Image
+      source={require('@/assets/UserIcon.png')}
+      style={styles.userIcon}
+      resizeMode="contain"
+    />
+  </View>
+</TouchableOpacity>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={isPopUpVisible}
+        onRequestClose={closePopUp}
+      >
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <TouchableOpacity onPress={closePopUp}>
+              <Text style={styles.closeText}>X</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+              <Text style={styles.optionText}>Settings</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={logout}>
+              <Text style={styles.optionText}>Logout</Text>
+            </TouchableOpacity>
+          </View>
         </View>
+      </Modal>
+      </View>
       </View>
     );
   };
