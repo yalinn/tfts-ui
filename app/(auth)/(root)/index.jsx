@@ -7,8 +7,6 @@ import { Fragment } from "react";
 const App = () => {
   const { user, setUser } = useAuth();
   const userType = user?.userType;
-  console.log({ userType });
-
   return (
     <Fragment>
       {userType === "passenger" && <UserPassengerHomeScreen />}
