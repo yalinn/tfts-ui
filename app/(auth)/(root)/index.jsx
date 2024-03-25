@@ -13,7 +13,7 @@ const App = () => {
     <Fragment>
       {userType === "passenger" && <UserPassengerHomeScreen />}
       {userType === "driver" && <UserDriverHomeScreen />}
-      {userType === "admin" && <UserHomeScreen />}
+      {userType === "admin" && <UserAdminHomeScreen />}
       {/* More users here!!*/}
     </Fragment>
   );
