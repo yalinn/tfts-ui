@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   },
   notificationModalCenteredView: {
     position: 'absolute',
-    bottom: 100, // Adjust this value as needed
+    bottom: 100,
     right: 20,
     alignItems: 'flex-end',
   },
