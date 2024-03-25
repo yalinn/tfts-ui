@@ -6,6 +6,77 @@ import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
 
 const AdminNotificationsScreen = () => {
+  const { logout } = useAuth();
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+
+  const openPopUp = () => {
+    setIsPopUpVisible(true);
+  };
+
+  const closePopUp = () => {
+    setIsPopUpVisible(false);
+  };
+  const dummyNotifications = [
+    {
+      id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
+      type: "type 1",
+      date: 1711402636,
+      plate: "06 C 123",
+      location: {
+        latitude: 39.92113,
+        longitude: 32.85399,
+      },
+      notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
+    },
+    {
+      id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
+      type: "road",
+      title: "Kaza",
+      date: 1711402636,
+      plate: "06 C 123",
+      location: {
+        latitude: 39.92113,
+        longitude: 32.85399,
+      },
+      notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
+    },
+    {
+      id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
+      type: "road",
+      title: "Kaza",
+      date: 1711402636,
+      plate: "06 C 123",
+      location: {
+        latitude: 39.92113,
+        longitude: 32.85399,
+      },
+      notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
+    },
+    {
+      id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
+      type: "road",
+      title: "Kaza",
+      date: 1711402636,
+      plate: "06 C 123",
+      location: {
+        latitude: 39.92113,
+        longitude: 32.85399,
+      },
+      notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
+    },
+    {
+      id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
+      type: "road",
+      title: "Kaza",
+      date: 1711402636,
+      plate: "06 C 123",
+      location: {
+        latitude: 39.92113,
+        longitude: 32.85399,
+      },
+      notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
+    },
+  ];
     return (
       <View style={styles.container}>
         <View style={styles.header}>

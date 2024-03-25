@@ -12,20 +12,6 @@ import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
 
-const dummyNotifications = [
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
-    type: "road",
-    title: "Kaza",
-    date: 1711402636,
-    plate: "06 C 123",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
-  },
-];
 const UserAdminHomeScreen = () => {
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
