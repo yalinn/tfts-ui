@@ -6,12 +6,17 @@ import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
 
 const UserAdminHomeScreen = () => {
-
+  const capacity = 10;
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [userCount, setUserCount] = useState(7);
   const [fooEvents, setFooEvents] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [region, setRegion] = useState(null);
   const { logout} = useAuth();
+
+
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
@@ -20,9 +25,66 @@ const UserAdminHomeScreen = () => {
     setIsPopUpVisible(false);
   };
 
-    return (
-      <View style={styles.container}>
-        <View style={styles.header}>
+  
+  useEffect(() => {
+    socket.connect();
+    socket.emit("hello", { type: "passenger" });
+    function onFooEvent(value) {
+      console.log({ fooEvents });
+      setFooEvents((fooEvents) => [
+        ...fooEvents.filter((event) => event.driverId !== value.driverId),
+        value,
+      ]);
+    }
+    const inr = setInterval(() => {
+      console.log("emitting");
+      socket.emit("whereUat");
+    }, 1000);
+    socket.on("hereIam", onFooEvent);
+    console.log(fooEvents);
+
+    return () => {
+      socket.off("hereIam", onFooEvent);
+      clearInterval(inr);
+    };
+  }, [fooEvents]);
+ 
+  const getUserCurrentLocation = async () => {
+    /* const permissionGranted = await requestLocationPermission();
+    if (permissionGranted) { */
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const location = await Location.getCurrentPositionAsync({
+          enableHighAccuracy: true,
+        });
+        console.log({ location });
+        const { latitude, longitude } = location.coords;
+        setUserLocation({ latitude, longitude });
+        setRegion({
+        latitude,
+        longitude,
+        latitudeDelta: 0.015,
+        longitudeDelta: 0.015,
+      });
+      } else {
+        console.error("Permission to access location was denied");
+        // Handle denial of location permission here
+      }
+    } catch (error) {
+      console.error("Error fetching location: ", error);
+      // Handle other location-related errors here
+      //await requestLocationPermission();
+    }
+    //}
+  };
+  useEffect(() => {
+    getUserCurrentLocation();
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
         <Image
           source={require('@/assets/TftsLogo.png')}
           style={styles.logo}
@@ -58,7 +120,11 @@ const UserAdminHomeScreen = () => {
         </View>
       </Modal>
       </View>
-       // end of header
+      <View style={styles.infoTextContainer}>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Your Car is Here
+        </Text>
+      </View>
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
@@ -91,11 +157,39 @@ const UserAdminHomeScreen = () => {
             />
           ))}
       </MapView>
-      <View style={styles.buttonsContainer}>
+      <View style={styles.infoContainer}>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Capacity: {capacity}
+        </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Left: {capacity - userCount}{" "}
+        </Text>
+      </View>
+      <Modal
+      animationType="fade"
+      transparent={true}
+      visible={isPopUpVisible}
+      onRequestClose={closePopUp}
+      >
+      <View style={styles.centeredView}>
+        <View style={styles.modalView}>
+          <TouchableOpacity onPress={closePopUp}>
+            <Text style={styles.closeText}>X</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+            <Text style={styles.optionText}>Settings</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={logout}>
+            <Text style={styles.optionText}>Logout</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+    <View style={styles.buttonsContainer}>
         <TouchableOpacity
           style={[
             styles.button1,
-            { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
+            { backgroundColor: "#f0c54e", width: 190, marginBottom: 5 },
           ]}
           onPress={0}
         >
@@ -106,7 +200,7 @@ const UserAdminHomeScreen = () => {
         <TouchableOpacity
           style={[
             styles.button2,
-            { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
+            { backgroundColor: "#f0c54e", width: 190,height: 40, marginBottom: 5 },
           ]}
           onPress={1}
         >
@@ -117,105 +211,125 @@ const UserAdminHomeScreen = () => {
       </View>
       
       </View>
-    );
-  };
+  );
+};
+
+const styles = StyleSheet.create({
+  popupTrigger: {
+    position: 'absolute',
+    top: 15,
+    right: 20,
+    zIndex: 999,
+    backgroundColor: '#f0c54e',
+    padding: 10,
+    borderRadius: 5,
+  },
+  iconContainer: {
+    marginBottom: 10, 
+  },
+  userIcon: {
+    width: 50,
+    height: 50,
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    marginTop: 30,
+    marginRight: 20,
+  },
+  modalView: {
+    backgroundColor: '#f0c54e',
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  closeText: {
+    alignSelf: 'flex-end',
+    fontSize: 18,
+  },
+  optionText: {
+    paddingVertical: 8,
+    fontSize: 16,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: "#333333",
+  },
+  header: {
+    backgroundColor: "#f0c54e",
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+  logo: {
+    width: 250,
+    height: 50,
+  },
+  infoTextContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 5,
+    paddingBottom: 5,
+    flexDirection: "row",
+    justifyContent: "center",
+    backgroundColor: "#333333",
+  },
+  infoContainer: {
+    paddingHorizontal: 20,
+    paddingBottom: 5,
+    paddingTop: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#333333",
+    marginBottom: 5,
+  },
+  infoText: {
+    color: "#FFFFFF",
+    fontSize: 20,
+  },
+  map: {
+    flex: 1,
+    width: "100%",
+    height: "50%",
+  },
+  buttonsContainer: {
+    justifyContent: "center",
+    flexDirection: "row", 
+  },
+  button1: {
+    backgroundColor: "#f0c54e",
+    width: 190,
+    alignItems: "center",
+    padding: 5,
+    borderRadius: 8,
+    marginHorizontal: 5,
+  },
+  button1Text: {
+    color: "#333333",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  button2: {
+    backgroundColor: "#f0c54e",
+    width: 190,
+    alignItems: "center",
+    padding: 5,
+    borderRadius: 8,
+    
+  },
+  button2Text: {
+    color: "#333333",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
   
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'flex',
-      backgroundColor: '#333333',
-    },
-    header: {
-      backgroundColor: '#f0c54e',
-      alignItems: 'center',
-      fontSize: 24,
-      fontWeight: 'bold',
-      marginBottom: 20,
-      paddingVertical: 10,
-    },
-    logo: {
-      width: 250,
-      height: 50,
-    },
-    popupTrigger: {
-      position: 'absolute',
-      top: 15,
-      right: 20,
-      zIndex: 999,
-      backgroundColor: '#f0c54e',
-      padding: 10,
-      borderRadius: 5,
-    },
-    iconContainer: {
-      marginBottom: 10, 
-    },
-    userIcon: {
-      width: 50,
-      height: 50,
-    },
-    centeredView: {
-      flex: 1,
-      justifyContent: 'flex-start',
-      alignItems: 'flex-end',
-      marginTop: 30,
-      marginRight: 20,
-    },
-    modalView: {
-      backgroundColor: '#f0c54e',
-      borderRadius: 5,
-      padding: 10,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      elevation: 5,
-    },
-    closeText: {
-      alignSelf: 'flex-end',
-      fontSize: 18,
-    },
-    optionText: {
-      paddingVertical: 8,
-      fontSize: 16,
-    },
-    map: {
-      flex: 1,
-      width: "100%",
-      height: "50%",
-    },
-    buttonsContainer: {
-      alignItems: "center",
-      
-    },
-    button1: {
-      backgroundColor: "#f0c54e",
-      width: 150,
-      alignItems: "center",
-      padding: 5,
-      borderRadius: 8,
-    },
-    button1Text: {
-      color: "#333333",
-      fontSize: 18,
-      fontWeight: "bold",
-    },
-    button2: {
-      backgroundColor: "#f0c54e",
-      width: 150,
-      alignItems: "center",
-      padding: 5,
-      borderRadius: 8,
-    },
-    button2Text: {
-      color: "#333333",
-      fontSize: 18,
-      fontWeight: "bold",
-    },
-  });
-  
-  export default UserAdminHomeScreen;
+});
+
+export default UserAdminHomeScreen;
