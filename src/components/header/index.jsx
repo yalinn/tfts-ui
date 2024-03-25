@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default UserAdminHomeScreen;
+export default HeaderBar;
 
 import Svg, { Path } from "react-native-svg";
 
