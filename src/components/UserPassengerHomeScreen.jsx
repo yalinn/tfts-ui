@@ -226,32 +226,62 @@ const UserPassengerHomeScreen = () => {
         </View>
       </View>
     </Modal>
-    <View style={styles.buttonsContainer}>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={isNotificationModalVisible}
+      onRequestClose={() => setIsNotificationModalVisible(false)}
+    >
+      <View style={styles.notificationModalCenteredView}>
+        <View style={styles.notificationModalView}>
+        <TouchableOpacity onPress={() => setIsNotificationModalVisible(false)}>
+            <Text style={styles.closeText}>X</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 1')}>
+            <Text style={styles.optionText}>Type 1</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 2')}>
+            <Text style={styles.optionText}>Type 2</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 3')}>
+            <Text style={styles.optionText}>Type 3</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 4')}>
+            <Text style={styles.optionText}>Type 4</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleSendNotification} disabled={!selectedNotificationType}>
+            <Text style={styles.optionText}>Send Notification</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+      <View style={styles.button1Container}>
         <TouchableOpacity
           style={[
             styles.button1,
-            { backgroundColor: "#f0c54e", width: 190, marginBottom: 5 },
+            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
           ]}
-          onPress={0}
+          onPress={toggleRegistration}
         >
           <Text style={[styles.button1Text, { fontSize: 20 }]}>
-            Routes
+            {isRegistered ? "Unregister from Car" : "Register to Car"}
           </Text>
         </TouchableOpacity>
+      </View>
+      <View style={styles.button2Container}>
         <TouchableOpacity
           style={[
             styles.button2,
-            { backgroundColor: "#f0c54e", width: 190,height: 40, marginBottom: 5 },
+            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
           ]}
-          onPress={1}
+          onPress={() => setIsNotificationModalVisible((prev) => !prev)}
         >
           <Text style={[styles.button2Text, { fontSize: 20 }]}>
-            Notifications
+            Emergency Problem?
           </Text>
         </TouchableOpacity>
       </View>
-      
-      </View>
+    </View>
   );
 };
 
@@ -340,37 +370,58 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "50%",
   },
-  buttonsContainer: {
-    justifyContent: "center",
-    flexDirection: "row", 
+  button1Container: {
+    alignItems: "center",
+    
   },
   button1: {
     backgroundColor: "#f0c54e",
-    width: 190,
+    width: 170,
     alignItems: "center",
-    padding: 5,
+    padding: 10,
     borderRadius: 8,
-    marginHorizontal: 5,
   },
   button1Text: {
     color: "#333333",
     fontSize: 18,
     fontWeight: "bold",
   },
+  button2Container: {
+    alignItems: "center",
+    paddingTop: 5,
+    paddingBottom: 5,
+  },
   button2: {
     backgroundColor: "#f0c54e",
-    width: 190,
+    width: 170,
     alignItems: "center",
-    padding: 5,
+    padding: 10,
     borderRadius: 8,
-    
   },
   button2Text: {
     color: "#333333",
     fontSize: 18,
     fontWeight: "bold",
   },
-  
+  notificationModalCenteredView: {
+    position: 'absolute',
+    bottom: 100, // Adjust this value as needed
+    right: 20,
+    alignItems: 'flex-end',
+  },
+  notificationModalView: {
+    backgroundColor: '#f0c54e',
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
 });
 
 export default UserPassengerHomeScreen;
