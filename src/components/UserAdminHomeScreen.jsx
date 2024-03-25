@@ -96,7 +96,7 @@ const UserAdminHomeScreen = () => {
             styles.button1,
             { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
           ]}
-          onPress={toggleRegistration}
+          onPress={0}
         >
           <Text style={[styles.button1Text, { fontSize: 20 }]}>
             Routes
@@ -104,10 +104,10 @@ const UserAdminHomeScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={[
-            styles.button1,
+            styles.button2,
             { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
           ]}
-          onPress={toggleRegistration}
+          onPress={1}
         >
           <Text style={[styles.button2Text, { fontSize: 20 }]}>
             Notifications
