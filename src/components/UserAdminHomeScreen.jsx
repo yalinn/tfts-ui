@@ -229,6 +229,7 @@ const UserAdminHomeScreen = () => {
             { backgroundColor: "#f0c54e", width: 190, marginBottom: 5 },
           ]}
           href={"/routes"}
+          asChild
         >
           <Pressable>
             <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
