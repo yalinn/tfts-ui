@@ -143,7 +143,6 @@ const UserAdminHomeScreen = () => {
           </View>
         </Modal>
       </View>
-
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
