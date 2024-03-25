@@ -65,6 +65,8 @@ const UserAdminHomeScreen = () => {
   }, [fooEvents]);
 
   const handlePress = (e) => {
+    console.log(markerCoordinates)
+      setMarkerCoordinates(null);
     if (markerCoordinates) {
       setMarkerCoordinates(null);
     } else {
@@ -191,7 +193,9 @@ const UserAdminHomeScreen = () => {
             title="Selected Position"
             description="ye"
           >
-            <IconBxsMapPin fill="#f0c54e" />
+            <Text>
+              konum
+            </Text>
           </Marker>
         )}
       </MapView>
@@ -382,9 +386,9 @@ export function IconBxsMapPin(props) {
   return (
     <Svg
       viewBox="0 0 24 24"
-      fill="currentColor"
-      height="1em"
-      width="1em"
+      fill="red"
+      height="1rem"
+      width="1rem"
       {...props}
     >
       <Path d="M12 17l1-2V9.858c1.721-.447 3-2 3-3.858 0-2.206-1.794-4-4-4S8 3.794 8 6c0 1.858 1.279 3.411 3 3.858V15l1 2z" />
