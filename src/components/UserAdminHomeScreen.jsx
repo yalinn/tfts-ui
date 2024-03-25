@@ -224,12 +224,12 @@ const UserAdminHomeScreen = () => {
       </Modal>
       <View style={styles.buttonsContainer}>
         <Link
+          href={"/routes"}
           style={[
             styles.button1,
             { backgroundColor: "#f0c54e", width: 190,height:40,
              marginBottom: 5 },
           ]}
-          href={"/routes"}
           asChild
         >
           <Pressable>
