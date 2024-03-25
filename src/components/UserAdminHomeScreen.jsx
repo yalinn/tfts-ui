@@ -195,7 +195,7 @@ const UserAdminHomeScreen = () => {
               description="Here you are"
             />
           ))}
-        {markerCoordinates && (
+        {markerCoordinates && false && (
           <Marker
             coordinate={markerCoordinates}
             title="Selected Position"
