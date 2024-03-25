@@ -103,7 +103,7 @@ const AdminSelectedRouteScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={[
-            styles.button1,
+            styles.button2,
             { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
           ]}
           onPress={toggleRegistration}
