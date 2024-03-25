@@ -143,7 +143,11 @@ const UserAdminHomeScreen = () => {
           </View>
         </Modal>
       </View>
-      
+      <View style={styles.infoTextContainer}>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
+          Your Car is Here
+        </Text>
+      </View>
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
