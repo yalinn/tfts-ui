@@ -125,6 +125,11 @@ const AdminNotificationsScreen = () => {
       <View style={styles.container}>
         <View style={styles.header}>
         <Image
+          source={require('@/assets/backIcon.png')}
+          style={styles.backIcon}
+          resizeMode="contain"
+        />
+        <Image
           source={require('@/assets/TftsLogo.png')}
           style={styles.logo}
           resizeMode="contain"
@@ -196,6 +201,13 @@ const AdminNotificationsScreen = () => {
     logo: {
       width: 250,
       height: 50,
+    },
+    backIcon: {
+      position: 'absolute',
+      top: 25,
+      left: 20,
+      width: 40,
+      height: 40,
     },
     popupTrigger: {
       position: 'absolute',

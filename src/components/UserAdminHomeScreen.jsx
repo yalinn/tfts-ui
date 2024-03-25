@@ -143,11 +143,7 @@ const UserAdminHomeScreen = () => {
           </View>
         </Modal>
       </View>
-      <View style={styles.infoTextContainer}>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Your Car is Here
-        </Text>
-      </View>
+      
       <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
@@ -224,11 +220,14 @@ const UserAdminHomeScreen = () => {
       </Modal>
       <View style={styles.buttonsContainer}>
         <Link
+          href={"/routes"}
           style={[
             styles.button1,
-            { backgroundColor: "#f0c54e", width: 190, marginBottom: 5 },
+            { backgroundColor: "#f0c54e",
+             width: 190,
+             height:40,
+             marginBottom: 5 },
           ]}
-          href={"/routes"}
           asChild
         >
           <Pressable>
