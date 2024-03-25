@@ -79,7 +79,11 @@ const UserAdminHomeScreen = () => {
   }, [fooEvents]);
 
   const handlePress = (e) => {
-    setMarkerCoordinates(e.nativeEvent.coordinate);
+    if (markerCoordinates) {
+      setMarkerCoordinates(null);
+    } else {
+      setMarkerCoordinates(e.nativeEvent.coordinate);
+    }
   };
 
   const getUserCurrentLocation = async () => {
@@ -195,7 +199,7 @@ const UserAdminHomeScreen = () => {
               description="Here you are"
             />
           ))}
-        {markerCoordinates && false && (
+        {markerCoordinates && (
           <Marker
             coordinate={markerCoordinates}
             title="Selected Position"
