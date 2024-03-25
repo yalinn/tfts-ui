@@ -7,10 +7,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
+  Pressable,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
+import { Link, useRouter } from "expo-router";
 
 const dummyNotifications = [
   {
@@ -37,7 +39,7 @@ const UserAdminHomeScreen = () => {
   const { logout } = useAuth();
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-
+  const router = useRouter();
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
@@ -244,16 +246,19 @@ const UserAdminHomeScreen = () => {
         </View>
       </Modal>
       <View style={styles.buttonsContainer}>
-        <TouchableOpacity
+        <Link
           style={[
             styles.button1,
             { backgroundColor: "#f0c54e", width: 190, marginBottom: 5 },
           ]}
-          onPress={() => {}}
+          href={"/routes"}
         >
-          <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+          <Pressable>
+            <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
+          </Pressable>
+        </Link>
+        <Link
+          href={"/notifications"}
           style={[
             styles.button2,
             {
@@ -263,14 +268,14 @@ const UserAdminHomeScreen = () => {
               marginBottom: 5,
             },
           ]}
-          onPress={() => {
-            window.location.href = "/notifications";
-          }}
+          asChild
         >
-          <Text style={[styles.button2Text, { fontSize: 20 }]}>
-            Notifications
-          </Text>
-        </TouchableOpacity>
+          <Pressable>
+            <Text style={[styles.button2Text, { fontSize: 20 }]}>
+              Notifications
+            </Text>
+          </Pressable>
+        </Link>
       </View>
     </View>
   );
