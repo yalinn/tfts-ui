@@ -12,8 +12,7 @@ import {
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "expo-router";
-import { useNavigation } from "@react-navigation/native";
+import { Link, useRouter } from "expo-router";
 
 const UserAdminHomeScreen = () => {
   const capacity = 10;
@@ -34,8 +33,6 @@ const UserAdminHomeScreen = () => {
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
-  const navigation = useNavigation();
-
 
   useEffect(() => {
     socket.connect();
@@ -221,25 +218,39 @@ const UserAdminHomeScreen = () => {
         </View>
       </Modal>
       <View style={styles.buttonsContainer}>
-  <TouchableOpacity
-    style={[
-      styles.button1,
-      { backgroundColor: "#f0c54e", width: 190, height: 40, marginBottom: 5 },
-    ]}
-    onPress={() => navigation.navigate('/routes')}
-  >
-    <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
-  </TouchableOpacity>
-  <TouchableOpacity
-    style={[
-      styles.button2,
-      { backgroundColor: "#f0c54e", width: 190, height: 40, marginBottom: 5 },
-    ]}
-    onPress={() => navigation.navigate('/notifications')}
-  >
-    <Text style={[styles.button2Text, { fontSize: 20 }]}>Notifications</Text>
-  </TouchableOpacity>
-</View>
+        <Link
+          href={"/routes"}
+          style={[
+            styles.button1,
+            { backgroundColor: "#f0c54e", width: 190,height:40,
+             marginBottom: 5 },
+          ]}
+          asChild
+        >
+          <Pressable>
+            <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
+          </Pressable>
+        </Link>
+        <Link
+          href={"/notifications"}
+          style={[
+            styles.button2,
+            {
+              backgroundColor: "#f0c54e",
+              width: 190,
+              height: 40,
+              marginBottom: 5,
+            },
+          ]}
+          asChild
+        >
+          <Pressable>
+            <Text style={[styles.button2Text, { fontSize: 20 }]}>
+              Notifications
+            </Text>
+          </Pressable>
+        </Link>
+      </View>
     </View>
   );
 };
