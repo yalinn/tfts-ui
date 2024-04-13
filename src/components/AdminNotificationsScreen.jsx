@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, StyleSheet, TouchableOpacity,Modal,FlatList } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  FlatList,
+} from "react-native";
 import { useAuth } from "@/context/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
 const AdminNotificationsScreen = () => {
   const { logout } = useAuth();
@@ -16,6 +25,9 @@ const AdminNotificationsScreen = () => {
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
+
+  const navigation = useNavigation();
+
   const dummyNotifications = [
     {
       id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
@@ -96,7 +108,7 @@ const AdminNotificationsScreen = () => {
     const now = Date.now();
     const timePassed = now - timestamp * 1000; // convert timestamp to milliseconds
     const secondsPassed = Math.floor(timePassed / 1000);
-  
+
     if (secondsPassed < 60) {
       return `${secondsPassed} seconds ago`;
     }
@@ -113,146 +125,186 @@ const AdminNotificationsScreen = () => {
   };
 
   const renderItem = ({ item }) => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 10 }}>
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        padding: 10,
+      }}
+    >
       <Text style={{ fontSize: 18 }}>{item.type}</Text>
       <Text style={{ fontSize: 18 }}>{getTimePassed(item.date)}</Text>
       <Text style={{ fontSize: 18 }}>{item.route}</Text>
     </View>
   );
 
-
-    return (
-      <View style={styles.container}>
-        <View style={styles.header}>
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}style={styles.backButton}>
+          <Image
+            source={require("@/assets/backIcon.png")}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
         <Image
-          source={require('@/assets/backIcon.png')}
-          style={styles.backIcon}
-          resizeMode="contain"
-        />
-        <Image
-          source={require('@/assets/TftsLogo.png')}
+          source={require("@/assets/TftsLogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
-  <View style={styles.iconContainer}>
-    <Image
-      source={require('@/assets/UserIcon.png')}
-      style={styles.userIcon}
-      resizeMode="contain"
-    />
-  </View>
-</TouchableOpacity>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={isPopUpVisible}
-        onRequestClose={closePopUp}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
-              <Text style={styles.closeText}>X</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
-              <Text style={styles.optionText}>Settings</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
-              <Text style={styles.optionText}>Logout</Text>
-            </TouchableOpacity>
+        <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+          <View style={styles.iconContainer}>
+            <Image
+              source={require("@/assets/UserIcon.png")}
+              style={styles.userIcon}
+              resizeMode="contain"
+            />
           </View>
-        </View>
-      </Modal>
+        </TouchableOpacity>
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={isPopUpVisible}
+          onRequestClose={closePopUp}
+        >
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+              <TouchableOpacity onPress={closePopUp}>
+                <Text style={styles.closeText}>X</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  /*Settings Logic */
+                }}
+              >
+                <Text style={styles.optionText}>Settings</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={logout}>
+                <Text style={styles.optionText}>Logout</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 10, backgroundColor: '#f0c54e' }}>
-        <TouchableOpacity onPress={() => { setSortType('type'); setSortAsc(!sortAsc); }}>
-          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Type</Text>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          padding: 10,
+          backgroundColor: "#f0c54e",
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => {
+            setSortType("type");
+            setSortAsc(!sortAsc);
+          }}
+        >
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => { setSortType('date'); setSortAsc(!sortAsc); }}>
-          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Time</Text>
+        <TouchableOpacity
+          onPress={() => {
+            setSortType("date");
+            setSortAsc(!sortAsc);
+          }}
+        >
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Time</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => { setSortType('route'); setSortAsc(!sortAsc); }}>
-          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>Route</Text>
+        <TouchableOpacity
+          onPress={() => {
+            setSortType("route");
+            setSortAsc(!sortAsc);
+          }}
+        >
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
         </TouchableOpacity>
       </View>
       <FlatList
         data={sortedNotifications}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
-        contentContainerStyle={{ backgroundColor: '#d7a948'}}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ backgroundColor: "#d7a948" }}
       />
-      </View>
-    );
-  };
-  
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: '#333333',
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#333333",
+  },
+  header: {
+    backgroundColor: "#f0c54e",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: 24,
+    paddingVertical: 10,
+  },
+  logo: {
+    width: 250,
+    height: 50,
+  },
+  backIcon: {
+    position: "absolute",
+    top: 25,
+    left: 20,
+    width: 40,
+    height: 40,
+  },
+  backButton:{
+    position: "absolute",
+    top: 5,
+    left: 10,
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+  },
+  popupTrigger: {
+    position: "absolute",
+    top: 15,
+    right: 0,
+    zIndex: 999,
+    backgroundColor: "#f0c54e",
+    padding: 10,
+    borderRadius: 5,
+  },
+  iconContainer: {
+    marginBottom: 10,
+  },
+  userIcon: {
+    width: 50,
+    height: 50,
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
+    marginTop: 30,
+    marginRight: 20,
+  },
+  modalView: {
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
     },
-    header: {
-      backgroundColor: '#f0c54e',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      fontSize: 24,
-      paddingVertical: 10,
-    },
-    logo: {
-      width: 250,
-      height: 50,
-    },
-    backIcon: {
-      position: 'absolute',
-      top: 25,
-      left: 20,
-      width: 40,
-      height: 40,
-    },
-    popupTrigger: {
-      position: 'absolute',
-      top: 15,
-      right: 0,
-      zIndex: 999,
-      backgroundColor: '#f0c54e',
-      padding: 10,
-      borderRadius: 5,
-    },
-    iconContainer: {
-      marginBottom: 10, 
-    },
-    userIcon: {
-      width: 50,
-      height: 50,
-    },
-    centeredView: {
-      flex: 1,
-      justifyContent: 'flex-start',
-      alignItems: 'flex-end',
-      marginTop: 30,
-      marginRight: 20,
-    },
-    modalView: {
-      backgroundColor: '#f0c54e',
-      borderRadius: 5,
-      padding: 10,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      elevation: 5,
-    },
-    closeText: {
-      alignSelf: 'flex-end',
-      fontSize: 18,
-    },
-    optionText: {
-      paddingVertical: 8,
-      fontSize: 16,
-    },
-  });
-  
-  export default AdminNotificationsScreen;
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  closeText: {
+    alignSelf: "flex-end",
+    fontSize: 18,
+  },
+  optionText: {
+    paddingVertical: 8,
+    fontSize: 16,
+  },
+});
+
+export default AdminNotificationsScreen;

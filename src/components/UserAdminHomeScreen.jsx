@@ -12,7 +12,8 @@ import {
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 
 const UserAdminHomeScreen = () => {
   const capacity = 10;
@@ -33,6 +34,7 @@ const UserAdminHomeScreen = () => {
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
+  const navigation = useNavigation();
 
   useEffect(() => {
     socket.connect();
@@ -218,8 +220,7 @@ const UserAdminHomeScreen = () => {
         </View>
       </Modal>
       <View style={styles.buttonsContainer}>
-        <Link
-          href={"/routes"}
+        <TouchableOpacity
           style={[
             styles.button1,
             {
@@ -229,14 +230,11 @@ const UserAdminHomeScreen = () => {
               marginBottom: 5,
             },
           ]}
-          asChild
+          onPress={() => navigation.navigate("/routes")}
         >
-          <Pressable>
-            <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
-          </Pressable>
-        </Link>
-        <Link
-          href={"/notifications"}
+          <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
           style={[
             styles.button2,
             {
@@ -246,14 +244,12 @@ const UserAdminHomeScreen = () => {
               marginBottom: 5,
             },
           ]}
-          asChild
+          onPress={() => navigation.navigate("/notifications")}
         >
-          <Pressable>
-            <Text style={[styles.button2Text, { fontSize: 20 }]}>
-              Notifications
-            </Text>
-          </Pressable>
-        </Link>
+          <Text style={[styles.button2Text, { fontSize: 20 }]}>
+            Notifications
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
