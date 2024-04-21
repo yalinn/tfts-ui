@@ -27,6 +27,7 @@ const AdminAllRoutesScreen = () => {
     setIsPopUpVisible(false);
   };
 
+
   const navigation = useNavigation();
 
   const dummyRoutes = [
@@ -77,18 +78,15 @@ const AdminAllRoutesScreen = () => {
   });
 
   const renderItem = ({ item }) => (
-    <View
-      style={{
-        flexDirection: "row",
-        justifyContent: "space-between",
-        padding: 10,
-      }}
-    >
-      <Text style={{ fontSize: 18 }}>{item.type}</Text>
-      <Text style={{ fontSize: 18 }}>{getTimePassed(item.date)}</Text>
-      <Text style={{ fontSize: 18 }}>{item.route}</Text>
-    </View>
-  );
+  <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 10 }}>
+    <Text style={{ fontSize: 18 }}>{item.name}</Text>
+    <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
+    <Button 
+      title="Details" 
+      onPress={() => navigation.navigate('RoutePage', { routeId: item.id })}
+    />
+  </View>
+);
 
   return (
     <View style={styles.container}>
