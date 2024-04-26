@@ -132,16 +132,19 @@ const AdminNotificationsScreen = () => {
         padding: 10,
       }}
     >
-      <Text style={{ fontSize: 18 }}>{item.type}</Text>
-      <Text style={{ fontSize: 18 }}>{getTimePassed(item.date)}</Text>
       <Text style={{ fontSize: 18 }}>{item.route}</Text>
+      <Text style={{ fontSize: 18 }}>{getTimePassed(item.date)}</Text>
+      <Text style={{ fontSize: 18 }}>{item.type}</Text>
     </View>
   );
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}style={styles.backButton}>
+        <TouchableOpacity
+          onPressIn={() => navigation.goBack()}
+          style={styles.backButton}
+        >
           <Image
             source={require("@/assets/backIcon.png")}
             style={styles.backIcon}
@@ -254,7 +257,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
   },
-  backButton:{
+  backButton: {
     position: "absolute",
     top: 5,
     left: 10,
