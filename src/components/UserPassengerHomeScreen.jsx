@@ -1,9 +1,36 @@
 import { socket } from "@/context/SocketContext/socket";
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, StyleSheet, TouchableOpacity,Modal } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+} from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
+
+function postReport(type, user, location) {
+  fetch("https://tfts.yalin.app/reports", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      notifier: user.id,
+      type: type,
+      date: 1711400000,
+      plate: "06 C 123",
+      route: "balgat",
+      location: {
+        latitude: location.latitude,
+        longitude: location.longitude,
+      },
+    }),
+  });
+}
 
 const UserPassengerHomeScreen = () => {
   const capacity = 10;
@@ -12,21 +39,27 @@ const UserPassengerHomeScreen = () => {
   const [fooEvents, setFooEvents] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [region, setRegion] = useState(null);
-  const { logout} = useAuth();
-
+  const { logout, user } = useAuth();
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-  const [isNotificationModalVisible, setIsNotificationModalVisible] = useState(false);
-  const [selectedNotificationType, setSelectedNotificationType] = useState(null);
+  const [isNotificationModalVisible, setIsNotificationModalVisible] =
+    useState(false);
+  const [selectedNotificationType, setSelectedNotificationType] =
+    useState(null);
 
   const handleSelectNotificationType = (type) => {
     setSelectedNotificationType(type);
   };
-
   const handleSendNotification = () => {
     // Send the notification here
     console.log(`Sending ${selectedNotificationType} notification`);
+    try {
+      postReport(selectedNotificationType, user, userLocation);
+    } catch (error) {
+      console.error("Error sending notification: ", error);
+    }
     setSelectedNotificationType(null);
+    setIsNotificationModalVisible(false);
     setIsPopUpVisible(false);
   };
   const openPopUp = () => {
@@ -45,24 +78,25 @@ const UserPassengerHomeScreen = () => {
     socket.connect();
     socket.emit("hello", { type: "passenger" });
     function onFooEvent(value) {
-      console.log({ fooEvents });
+      //console.log({ fooEvents });
       setFooEvents((fooEvents) => [
         ...fooEvents.filter((event) => event.driverId !== value.driverId),
         value,
       ]);
     }
     const inr = setInterval(() => {
-      console.log("emitting");
+      //console.log("emitting");
       socket.emit("whereUat");
     }, 1000);
     socket.on("hereIam", onFooEvent);
-    console.log(fooEvents);
+    //console.log(fooEvents);
 
     return () => {
       socket.off("hereIam", onFooEvent);
       clearInterval(inr);
     };
   }, [fooEvents]);
+
   const requestLocationPermission = async () => {
     if (Platform.OS === "android") {
       try {
@@ -103,11 +137,11 @@ const UserPassengerHomeScreen = () => {
         const { latitude, longitude } = location.coords;
         setUserLocation({ latitude, longitude });
         setRegion({
-        latitude,
-        longitude,
-        latitudeDelta: 0.015,
-        longitudeDelta: 0.015,
-      });
+          latitude,
+          longitude,
+          latitudeDelta: 0.015,
+          longitudeDelta: 0.015,
+        });
       } else {
         console.error("Permission to access location was denied");
         // Handle denial of location permission here
@@ -127,39 +161,43 @@ const UserPassengerHomeScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require('@/assets/TftsLogo.png')}
+          source={require("@/assets/TftsLogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
-  <View style={styles.iconContainer}>
-    <Image
-      source={require('@/assets/UserIcon.png')}
-      style={styles.userIcon}
-      resizeMode="contain"
-    />
-  </View>
-</TouchableOpacity>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={isPopUpVisible}
-        onRequestClose={closePopUp}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
-              <Text style={styles.closeText}>X</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
-              <Text style={styles.optionText}>Settings</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
-              <Text style={styles.optionText}>Logout</Text>
-            </TouchableOpacity>
+        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
+          <View style={styles.iconContainer}>
+            <Image
+              source={require("@/assets/UserIcon.png")}
+              style={styles.userIcon}
+              resizeMode="contain"
+            />
           </View>
-        </View>
-      </Modal>
+        </TouchableOpacity>
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={isPopUpVisible}
+          onRequestClose={closePopUp}
+        >
+          <View style={styles.centeredView}>
+            <View style={styles.modalView}>
+              <TouchableOpacity onPressIn={closePopUp}>
+                <Text style={styles.closeText}>X</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPressIn={() => {
+                  /*Settings Logic */
+                }}
+              >
+                <Text style={styles.optionText}>Settings</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPressIn={logout}>
+                <Text style={styles.optionText}>Logout</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
       </View>
       <View style={styles.infoTextContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
@@ -207,61 +245,73 @@ const UserPassengerHomeScreen = () => {
         </Text>
       </View>
       <Modal
-      animationType="fade"
-      transparent={true}
-      visible={isPopUpVisible}
-      onRequestClose={closePopUp}
-    >
-      <View style={styles.centeredView}>
-        <View style={styles.modalView}>
-          <TouchableOpacity onPress={closePopUp}>
-            <Text style={styles.closeText}>X</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
-            <Text style={styles.optionText}>Settings</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={logout}>
-            <Text style={styles.optionText}>Logout</Text>
-          </TouchableOpacity>
+        animationType="fade"
+        transparent={true}
+        visible={isPopUpVisible}
+        onRequestClose={closePopUp}
+      >
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <TouchableOpacity onPressIn={closePopUp}>
+              <Text style={styles.closeText}>X</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPressIn={() => {
+                /*Settings Logic */
+              }}
+            >
+              <Text style={styles.optionText}>Settings</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPressIn={logout}>
+              <Text style={styles.optionText}>Logout</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </Modal>
-    <Modal
-      animationType="fade"
-      transparent={true}
-      visible={isNotificationModalVisible}
-      onRequestClose={() => setIsNotificationModalVisible(false)}
-    >
-      <View style={styles.notificationModalCenteredView}>
-        <View style={styles.notificationModalView}>
-        <TouchableOpacity onPress={() => setIsNotificationModalVisible(false)}>
-            <Text style={styles.closeText}>X</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 1')}>
-            <Text style={styles.optionText}>Type 1</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 2')}>
-            <Text style={styles.optionText}>Type 2</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 3')}>
-            <Text style={styles.optionText}>Type 3</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 4')}>
-            <Text style={styles.optionText}>Type 4</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleSendNotification} disabled={!selectedNotificationType}>
-            <Text style={styles.optionText}>Send Notification</Text>
-          </TouchableOpacity>
+      </Modal>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={isNotificationModalVisible}
+        onRequestClose={() => setIsNotificationModalVisible(false)}
+      >
+        <View style={styles.notificationModalCenteredView}>
+          <View style={styles.notificationModalView}>
+            <TouchableOpacity
+              onPressIn={() => setIsNotificationModalVisible(false)}
+            >
+              <Text style={styles.closeText}>X</Text>
+            </TouchableOpacity>
+            {["kaza", "yolda kalma", "araç gelmedi", "ayakta kalma"].map(
+              (type) => (
+                <TouchableOpacity
+                  key={type}
+                  onPressIn={() => handleSelectNotificationType(type)}
+                  style={
+                    selectedNotificationType === type
+                      ? { backgroundColor: "#3333330f" }
+                      : {}
+                  }
+                >
+                  <Text style={styles.optionText}>{type}</Text>
+                </TouchableOpacity>
+              )
+            )}
+            <TouchableOpacity
+              onPressIn={handleSendNotification}
+              disabled={!selectedNotificationType}
+            >
+              <Text style={styles.optionText}>Send Notification</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
       <View style={styles.button1Container}>
         <TouchableOpacity
           style={[
             styles.button1,
             { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
           ]}
-          onPress={toggleRegistration}
+          onPressIn={toggleRegistration}
         >
           <Text style={[styles.button1Text, { fontSize: 20 }]}>
             {isRegistered ? "Unregister from Car" : "Register to Car"}
@@ -274,7 +324,7 @@ const UserPassengerHomeScreen = () => {
             styles.button2,
             { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
           ]}
-          onPress={() => setIsNotificationModalVisible((prev) => !prev)}
+          onPressIn={() => setIsNotificationModalVisible((prev) => !prev)}
         >
           <Text style={[styles.button2Text, { fontSize: 20 }]}>
             Emergency Problem?
@@ -287,16 +337,16 @@ const UserPassengerHomeScreen = () => {
 
 const styles = StyleSheet.create({
   popupTrigger: {
-    position: 'absolute',
+    position: "absolute",
     top: 15,
     right: 20,
     zIndex: 999,
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     padding: 10,
     borderRadius: 5,
   },
   iconContainer: {
-    marginBottom: 10, 
+    marginBottom: 10,
   },
   userIcon: {
     width: 50,
@@ -304,16 +354,16 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
     marginTop: 30,
     marginRight: 20,
   },
   modalView: {
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     borderRadius: 5,
     padding: 10,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -323,7 +373,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   closeText: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     fontSize: 18,
   },
   optionText: {
@@ -372,7 +422,6 @@ const styles = StyleSheet.create({
   },
   button1Container: {
     alignItems: "center",
-    
   },
   button1: {
     backgroundColor: "#f0c54e",
@@ -404,16 +453,16 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   notificationModalCenteredView: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 100,
     right: 20,
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   notificationModalView: {
-    backgroundColor: '#f0c54e',
+    backgroundColor: "#f0c54e",
     borderRadius: 5,
     padding: 10,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
