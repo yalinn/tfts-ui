@@ -15,7 +15,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
     type: "type 1",
-    date: 1711402636,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "balgat",
     location: {
@@ -27,7 +27,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
     type: "type 2",
-    date: 1711402036,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "kizilay",
     location: {
@@ -39,7 +39,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
     type: "type 2",
-    date: 1711382636,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "batikent",
     location: {
@@ -51,7 +51,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
     type: "type 1",
-    date: 1711392936,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "batikent",
     location: {
@@ -63,7 +63,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
     type: "type 3",
-    date: 1711400000,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "balgat",
     location: {
@@ -90,7 +90,7 @@ const AdminNotificationsScreen = () => {
   const { logout } = useAuth();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [sortType, setSortType] = useState(null);
+  const [sortType, setSortType] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
 
   const openPopUp = () => {
@@ -109,8 +109,24 @@ const AdminNotificationsScreen = () => {
 
   const navigation = useNavigation();
 
-  const sortedNotifications = [...notifications].sort((a, b) => {
-    if (sortType === null) return 0;
+  useEffect(() => {
+    setNotifications((notifications) =>
+      notifications.sort((a, b) => {
+        if (sortType === "") return 0;
+
+        let comparison = 0;
+        if (a[sortType] > b[sortType]) {
+          comparison = 1;
+        } else if (a[sortType] < b[sortType]) {
+          comparison = -1;
+        }
+
+        return sortAsc ? comparison : comparison * -1;
+      })
+    );
+  }, [sortType, sortAsc]);
+  /* const sortedNotifications = [...notifications].sort((a, b) => {
+    if (sortType === "") return 0;
 
     let comparison = 0;
     if (a[sortType] > b[sortType]) {
@@ -119,8 +135,8 @@ const AdminNotificationsScreen = () => {
       comparison = -1;
     }
 
-    return sortAsc ? comparison : -comparison;
-  });
+    return sortAsc ? comparison : comparison * -1;
+  }); */
 
   const getTimePassed = (timestamp) => {
     const now = Date.now();
@@ -151,7 +167,9 @@ const AdminNotificationsScreen = () => {
       }}
     >
       <Text style={{ fontSize: 18 }}>{item.route}</Text>
-      <Text style={{ fontSize: 18 }}>{getTimePassed(item.date)}</Text>
+      <Text style={{ fontSize: 18 }}>
+        {getTimePassed(new Date(item.created_at).getTime())}
+      </Text>
       <Text style={{ fontSize: 18 }}>{item.type}</Text>
     </View>
   );
@@ -226,7 +244,7 @@ const AdminNotificationsScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            setSortType("date");
+            setSortType("created_at");
             setSortAsc(!sortAsc);
           }}
         >
@@ -242,7 +260,7 @@ const AdminNotificationsScreen = () => {
         </TouchableOpacity>
       </View>
       <FlatList
-        data={sortedNotifications}
+        data={notifications}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ backgroundColor: "#d7a948" }}
