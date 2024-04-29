@@ -21,9 +21,9 @@ function postReport(type, user, location) {
     body: JSON.stringify({
       notifier: user.id,
       type: type,
-      date: 1711400000,
+      date: 1711490000,
       plate: "06 C 123",
-      route: "balgat",
+      route: "Çankaya",
       location: {
         latitude: location.latitude,
         longitude: location.longitude,
@@ -300,7 +300,7 @@ const UserPassengerHomeScreen = () => {
               onPressIn={handleSendNotification}
               disabled={!selectedNotificationType}
             >
-              <Text style={styles.optionText}>Send Notification</Text>
+              <Text style={styles.sendText}>Send Notification</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -375,6 +375,11 @@ const styles = StyleSheet.create({
   closeText: {
     alignSelf: "flex-end",
     fontSize: 18,
+  },
+  sendText: {
+    paddingVertical: 8,
+    fontSize: 16,
+    backgroundColor: "#32a852",
   },
   optionText: {
     paddingVertical: 8,
