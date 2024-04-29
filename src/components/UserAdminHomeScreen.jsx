@@ -222,14 +222,14 @@ const UserAdminHomeScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require("@/assets/TftsLogo.png")}
+          source={require("@/assets/tftslogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
         <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
           <View style={styles.iconContainer}>
             <Image
-              source={require("@/assets/UserIcon.png")}
+              source={require("@/assets/usericon.png")}
               style={styles.userIcon}
               resizeMode="contain"
             />
