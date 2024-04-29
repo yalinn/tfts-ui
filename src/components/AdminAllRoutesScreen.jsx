@@ -171,7 +171,7 @@ const AdminAllRoutesScreen = () => {
         </TouchableOpacity>
       </View>
       <FlatList
-        data={sortedNotifications}
+        data={sortedRoutes}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ backgroundColor: "#d7a948" }}
