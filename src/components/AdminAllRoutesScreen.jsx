@@ -93,20 +93,20 @@ const AdminAllRoutesScreen = () => {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}style={styles.backButton}>
           <Image
-            source={require("@/assets/backIcon.png")}
+            source={require("@/assets/backicon.png")}
             style={styles.backIcon}
             resizeMode="contain"
           />
         </TouchableOpacity>
         <Image
-          source={require("@/assets/TftsLogo.png")}
+          source={require("@/assets/tftslogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
         <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
           <View style={styles.iconContainer}>
             <Image
-              source={require("@/assets/UserIcon.png")}
+              source={require("@/assets/usericon.png")}
               style={styles.userIcon}
               resizeMode="contain"
             />
