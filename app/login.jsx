@@ -33,7 +33,7 @@ const LoginScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require("@/assets/TftsLogo.png")}
+          source={require("@/assets/tftslogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
