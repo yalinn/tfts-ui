@@ -218,11 +218,11 @@ const AdminNotificationsScreen = () => {
       >
         <TouchableOpacity
           onPress={() => {
-            setSortType("type");
+            setSortType("route");
             setSortAsc(!sortAsc);
           }}
         >
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
@@ -234,11 +234,11 @@ const AdminNotificationsScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            setSortType("route");
+            setSortType("type");
             setSortAsc(!sortAsc);
           }}
         >
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
       </View>
       <FlatList

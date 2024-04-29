@@ -281,7 +281,7 @@ const UserPassengerHomeScreen = () => {
             >
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
-            {["kaza", "yolda kalma", "araç gelmedi", "ayakta kalma"].map(
+            {["Kaza", "Yolda Kalma", "Araç Gelmedi", "Ayakta Kalma"].map(
               (type) => (
                 <TouchableOpacity
                   key={type}

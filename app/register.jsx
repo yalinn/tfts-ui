@@ -2,8 +2,10 @@ import { useAuth } from "@/context/AuthContext";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
+import { useNavigation } from '@react-navigation/native';
 
 const RegisterScreen = () => {
+  const navigation = useNavigation();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -58,6 +60,17 @@ const RegisterScreen = () => {
         <View style={styles.registerButtonContainer}>
           <Button title="Register" onPress={handleRegister} color="#f0c54e" />
         </View>
+        <Button
+  title="Go Back"
+  onPress={() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('login');
+    }
+  }}
+  color="#f0c54e"
+/>
       </View>
     </View>
   );
