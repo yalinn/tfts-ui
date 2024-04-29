@@ -8,13 +8,112 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
+  FlatList
 } from "react-native";
+import { useNavigation } from '@react-navigation/native';
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "expo-router";
 
+
+const dummyNotifications = [
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
+    type: "type 1",
+    date: 1711402636,
+    plate: "06 C 123",
+    route: "balgat",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
+    type: "type 2",
+    date: 1711402036,
+    plate: "06 C 123",
+    route: "kizilay",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
+    type: "type 2",
+    date: 1711382636,
+    plate: "06 C 123",
+    route: "batikent",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
+    type: "type 1",
+    date: 1711392936,
+    plate: "06 C 123",
+    route: "batikent",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
+    type: "type 3",
+    date: 1711400000,
+    plate: "06 C 123",
+    route: "balgat",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
+  },
+];
+
+async function fetchNotifications() {
+  try {
+    return await fetch("https://tfts.yalin.app/reports", {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }).then((response) => response.json());
+  } catch (error) {
+    return dummyNotifications;
+  }
+}
+
+const getTimePassed = (timestamp) => {
+  const now = Date.now();
+  const timePassed = now - timestamp * 1000; // convert timestamp to milliseconds
+  const secondsPassed = Math.floor(timePassed / 1000);
+
+  if (secondsPassed < 60) {
+    return `${secondsPassed} seconds ago`;
+  }
+  const minutesPassed = Math.floor(secondsPassed / 60);
+  if (minutesPassed < 60) {
+    return `${minutesPassed} minutes ago`;
+  }
+  const hoursPassed = Math.floor(minutesPassed / 60);
+  if (hoursPassed < 24) {
+    return `${hoursPassed} hours ago`;
+  }
+  const daysPassed = Math.floor(hoursPassed / 24);
+  return `${daysPassed} days ago`;
+};
+
 const UserAdminHomeScreen = () => {
+  const [notifications, setNotifications] = useState([]);
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
@@ -33,6 +132,24 @@ const UserAdminHomeScreen = () => {
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
+
+  useEffect(() => {
+    fetchNotifications().then((notifications) => {
+      setNotifications(notifications);
+    });
+  }, []);
+
+  const renderItem = ({ item}) => (
+    <TouchableOpacity onPress={() => {}}>
+      <View style={styles.notificationItem}>
+        <Text style={styles.notificationText}>
+          {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
+          {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route   {getTimePassed(item.timestamp)}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+
 
   useEffect(() => {
     socket.connect();
@@ -143,7 +260,17 @@ const UserAdminHomeScreen = () => {
           </View>
         </Modal>
       </View>
-      <MapView
+      <View style={styles.container}>
+  <View style={styles.notificationContainer}>
+    <FlatList
+      horizontal
+      data={notifications}
+      renderItem={renderItem}
+      keyExtractor={(item) => item.id}
+    />
+  </View>
+    <View style={styles.mapContainer}>
+        <MapView
         provider={PROVIDER_GOOGLE}
         style={styles.map}
         initialRegion={{
@@ -185,6 +312,8 @@ const UserAdminHomeScreen = () => {
           </Marker>
         )}
       </MapView>
+      </View>
+    </View>
       <View style={styles.infoContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Capacity: {capacity}
@@ -222,7 +351,9 @@ const UserAdminHomeScreen = () => {
           href={"/routes"}
           style={[
             styles.button1,
-            { backgroundColor: "#f0c54e", width: 190,height:40,
+            { backgroundColor: "#f0c54e",
+             width: 190,
+             height:40,
              marginBottom: 5 },
           ]}
           asChild
@@ -335,10 +466,12 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 20,
   },
+  mapContainer: {
+    flex: 1,
+  },
   map: {
     flex: 1,
     width: "100%",
-    height: "50%",
   },
   buttonsContainer: {
     justifyContent: "center",
@@ -368,6 +501,21 @@ const styles = StyleSheet.create({
     color: "#333333",
     fontSize: 18,
     fontWeight: "bold",
+  },
+  notificationContainer: {
+    maxHeight: 50, // adjust this value as needed
+  },
+  notificationItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 5,
+    backgroundColor: "#f0c54e",
+    margin: 2,
+    borderRadius: 5,
+    maxHeight:35,
+  },
+  notificationText: {
+    fontSize: 18,
   },
 });
 

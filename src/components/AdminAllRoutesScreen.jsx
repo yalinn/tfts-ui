@@ -183,21 +183,77 @@ const AdminAllRoutesScreen = () => {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      alignItems: 'center',
-      justifyContent: 'flex',
-      backgroundColor: '#333333',
+      backgroundColor: "#333333",
     },
     header: {
-      backgroundColor: '#f0c54e',
-      alignItems: 'center',
+      backgroundColor: "#f0c54e",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
       fontSize: 24,
-      fontWeight: 'bold',
-      marginBottom: 20,
       paddingVertical: 10,
     },
     logo: {
       width: 250,
       height: 50,
+    },
+    backIcon: {
+      position: "absolute",
+      top: 25,
+      left: 20,
+      width: 40,
+      height: 40,
+    },
+    backButton: {
+      position: "absolute",
+      top: 5,
+      left: 10,
+      backgroundColor: "#f0c54e",
+      borderRadius: 5,
+    },
+    popupTrigger: {
+      position: "absolute",
+      top: 15,
+      right: 0,
+      zIndex: 999,
+      backgroundColor: "#f0c54e",
+      padding: 10,
+      borderRadius: 5,
+    },
+    iconContainer: {
+      marginBottom: 10,
+    },
+    userIcon: {
+      width: 50,
+      height: 50,
+    },
+    centeredView: {
+      flex: 1,
+      justifyContent: "flex-start",
+      alignItems: "flex-end",
+      marginTop: 30,
+      marginRight: 20,
+    },
+    modalView: {
+      backgroundColor: "#f0c54e",
+      borderRadius: 5,
+      padding: 10,
+      shadowColor: "#000",
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 4,
+      elevation: 5,
+    },
+    closeText: {
+      alignSelf: "flex-end",
+      fontSize: 18,
+    },
+    optionText: {
+      paddingVertical: 8,
+      fontSize: 16,
     },
   });
   
