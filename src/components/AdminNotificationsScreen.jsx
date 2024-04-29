@@ -140,7 +140,7 @@ const AdminNotificationsScreen = () => {
 
   const getTimePassed = (timestamp) => {
     const now = Date.now();
-    const timePassed = now - timestamp * 1000; // convert timestamp to milliseconds
+    const timePassed = now - timestamp; // convert timestamp to milliseconds
     const secondsPassed = Math.floor(timePassed / 1000);
 
     if (secondsPassed < 60) {

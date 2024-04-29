@@ -8,20 +8,19 @@ import {
   TouchableOpacity,
   Modal,
   Pressable,
-  FlatList
+  FlatList,
 } from "react-native";
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/context/AuthContext";
 import { Link, useRouter } from "expo-router";
 
-
 const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
     type: "type 1",
-    date: 1711402636,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "balgat",
     location: {
@@ -33,7 +32,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
     type: "type 2",
-    date: 1711402036,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "kizilay",
     location: {
@@ -45,7 +44,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
     type: "type 2",
-    date: 1711382636,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "batikent",
     location: {
@@ -57,7 +56,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
     type: "type 1",
-    date: 1711392936,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "batikent",
     location: {
@@ -69,7 +68,7 @@ const dummyNotifications = [
   {
     id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
     type: "type 3",
-    date: 1711400000,
+    created_at: "2024-04-29T20:52:47Z",
     plate: "06 C 123",
     route: "balgat",
     location: {
@@ -79,7 +78,6 @@ const dummyNotifications = [
     notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
   },
 ];
-
 async function fetchNotifications() {
   try {
     return await fetch("https://tfts.yalin.app/reports", {
@@ -94,7 +92,7 @@ async function fetchNotifications() {
 
 const getTimePassed = (timestamp) => {
   const now = Date.now();
-  const timePassed = now - timestamp * 1000; // convert timestamp to milliseconds
+  const timePassed = now - timestamp; // convert timestamp to milliseconds
   const secondsPassed = Math.floor(timePassed / 1000);
 
   if (secondsPassed < 60) {
@@ -139,17 +137,17 @@ const UserAdminHomeScreen = () => {
     });
   }, []);
 
-  const renderItem = ({ item}) => (
+  const renderItem = ({ item }) => (
     <TouchableOpacity onPress={() => {}}>
       <View style={styles.notificationItem}>
         <Text style={styles.notificationText}>
           {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
-          {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route   {getTimePassed(item.timestamp)}
+          {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route{" "}
+          {getTimePassed(new Date(item.created_at).getTime())}
         </Text>
       </View>
     </TouchableOpacity>
   );
-
 
   useEffect(() => {
     socket.connect();
@@ -261,59 +259,59 @@ const UserAdminHomeScreen = () => {
         </Modal>
       </View>
       <View style={styles.container}>
-  <View style={styles.notificationContainer}>
-    <FlatList
-      horizontal
-      data={notifications}
-      renderItem={renderItem}
-      keyExtractor={(item) => item.id}
-    />
-  </View>
-    <View style={styles.mapContainer}>
-        <MapView
-        provider={PROVIDER_GOOGLE}
-        style={styles.map}
-        initialRegion={{
-          latitude: 39.92113,
-          longitude: 32.85399,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }}
-        region={region} // Set the region to focus on user's location
-        onPress={handlePress}
-      >
-        {userLocation && (
-          <Marker
-            coordinate={{
-              latitude: userLocation.latitude,
-              longitude: userLocation.longitude,
-            }}
-            title="Your Location"
-            description="Here you are"
+        <View style={styles.notificationContainer}>
+          <FlatList
+            horizontal
+            data={notifications}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
           />
-        )}
-        {fooEvents
-          .filter((foo) => foo.location)
-          .map((foo) => (
-            <Marker
-              key={foo.driverId}
-              coordinate={foo.location}
-              title={"Driver: " + foo.driverId}
-              description="Here you are"
-            />
-          ))}
-        {markerCoordinates && (
-          <Marker
-            coordinate={markerCoordinates}
-            title="Selected Position"
-            description="ye"
+        </View>
+        <View style={styles.mapContainer}>
+          <MapView
+            provider={PROVIDER_GOOGLE}
+            style={styles.map}
+            initialRegion={{
+              latitude: 39.92113,
+              longitude: 32.85399,
+              latitudeDelta: 0.01,
+              longitudeDelta: 0.01,
+            }}
+            region={region} // Set the region to focus on user's location
+            onPress={handlePress}
           >
-            <Text>konum</Text>
-          </Marker>
-        )}
-      </MapView>
+            {userLocation && (
+              <Marker
+                coordinate={{
+                  latitude: userLocation.latitude,
+                  longitude: userLocation.longitude,
+                }}
+                title="Your Location"
+                description="Here you are"
+              />
+            )}
+            {fooEvents
+              .filter((foo) => foo.location)
+              .map((foo) => (
+                <Marker
+                  key={foo.driverId}
+                  coordinate={foo.location}
+                  title={"Driver: " + foo.driverId}
+                  description="Here you are"
+                />
+              ))}
+            {markerCoordinates && (
+              <Marker
+                coordinate={markerCoordinates}
+                title="Selected Position"
+                description="ye"
+              >
+                <Text>konum</Text>
+              </Marker>
+            )}
+          </MapView>
+        </View>
       </View>
-    </View>
       <View style={styles.infoContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Capacity: {capacity}
@@ -351,10 +349,12 @@ const UserAdminHomeScreen = () => {
           href={"/routes"}
           style={[
             styles.button1,
-            { backgroundColor: "#f0c54e",
-             width: 190,
-             height:40,
-             marginBottom: 5 },
+            {
+              backgroundColor: "#f0c54e",
+              width: 190,
+              height: 40,
+              marginBottom: 5,
+            },
           ]}
           asChild
         >
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#f0c54e",
     margin: 2,
     borderRadius: 5,
-    maxHeight:35,
+    maxHeight: 35,
   },
   notificationText: {
     fontSize: 18,
