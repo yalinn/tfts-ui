@@ -4,7 +4,7 @@
       "tsconfigPaths": true
     },
     "name": "TftsMain",
-    "slug": "TftsMain",
+    "slug": "tfts",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "myapp",
@@ -25,13 +25,23 @@
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.sengdude.tfts"
     },
     "web": {
       "favicon": "./src/assets/favicon.png"
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "c45880a9-8eba-4180-8761-fb34d680230d"
+      }
+    },
+    "owner": "sengdude"
   }
 }
