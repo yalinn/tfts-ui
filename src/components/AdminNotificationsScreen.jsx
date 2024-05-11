@@ -103,6 +103,17 @@ const AdminNotificationsScreen = () => {
     });
   }, []);
 
+  useEffect(() => {
+    fetchNotifications().then(setReports);
+  }, []);
+
+  useEffect(() => {
+    if (sortType) {
+      const count = reports.filter(report => report.type === sortType).length;
+      setReportCount(count);
+    }
+  }, [sortType, reports]);
+
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
@@ -258,6 +269,7 @@ const AdminNotificationsScreen = () => {
         >
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
+        <Text style={{ fontSize: 18, fontWeight: "bold" }}>{reportCount}</Text>
       </View>
       <FlatList
         data={notifications}
