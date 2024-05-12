@@ -31,7 +31,6 @@
     "web": {
       "favicon": "./src/assets/favicon.png"
     },
-  
     "extra": {
       "router": {
         "origin": false
@@ -40,6 +39,9 @@
         "projectId": "c45880a9-8eba-4180-8761-fb34d680230d"
       }
     },
-    "owner": "sengdude"
+    "owner": "sengdude",
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }
