@@ -35,7 +35,8 @@ const AdminAllRoutesScreen = () => {
       id: "1",
       name: "Batikent",
       plates: ["06 C 123", "06 C 124", "06 C 125",],
-      stops: [ "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:"],
+      paths: ["path1", "path2", "path3", "path4", "path5"],
+      stops: [ "name:,lat:,long:", "name:,lat:,long:", "name:,lat:,long:", "name:,lat:,long:", "name:,lat:,long:"],
     },
     {
       id: "2",

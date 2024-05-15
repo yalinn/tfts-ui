@@ -1,7 +1,7 @@
 {
   "name": "tftsmain",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "src/index.jsx",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",

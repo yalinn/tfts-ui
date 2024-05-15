@@ -1,0 +1,47 @@
+ [
+    {
+      "id": "1",
+      "name": "Batikent",
+      "plates": ["06 C 123", "06 C 124", "06 C 125"],
+      "paths": [
+        {
+          "path_id": "0",
+          "name": "Path 1",
+          "stops": [
+            {
+              "name": "Stop 1",
+              "lat": "latitude_value",
+              "long": "longitude_value"
+            },
+            {
+              "name": "Stop 2",
+              "lat": "latitude_value",
+              "long": "longitude_value"
+            },
+            {
+              "name": "Stop 3",
+              "lat": "latitude_value",
+              "long": "longitude_value"
+            }
+          ]
+        },
+        {
+          "path_id": "1",
+          "name": "Path 2",
+          "stops": [
+            {
+              "name": "Stop 1",
+              "lat": "latitude_value",
+              "long": "longitude_value"
+            },
+            {
+              "name": "Stop 2",
+              "lat": "latitude_value",
+              "long": "longitude_value"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+  
