@@ -1,12 +1,32 @@
 import { useAuth } from "@/context/AuthContext";
-import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
+import { useNavigation } from '@react-navigation/native';
 
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { login, user } = useAuth();
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    if (user && user.userType) {
+      switch (user.userType) {
+        case 'Admin':
+          navigation.navigate('Admin');
+          break;
+        case 'Driver':
+          navigation.navigate('Driver');
+          break;
+        case 'Passenger':
+          navigation.navigate('Passenger');
+          break;
+        default:
+          break;
+      }
+    }
+  }, [user, navigation]);
+
 
   useEffect(() => {
     if (user && user.userType) {
@@ -18,15 +38,7 @@ const LoginScreen = () => {
       console.log({ err });
       alert("Invalid username or password");
     });
-    /* dummyUsers.find(
-      (user) => user.username === username && user.password === password
-    );
-
-    if (loggedInUser) {
-      onLogin(loggedInUser.userType);
-    } else {
-      alert('Invalid username or password');
-    } */
+  
   };
 
   return (
@@ -62,7 +74,7 @@ const LoginScreen = () => {
           Or
         </Text>
         <View style={styles.registerButtonContainer}>
-        <Button title="Register" onPress={() => router.replace("/register")} color="#f0c54e" />
+        <Button title="Register" onPress={() => navigation.navigate('Register')} color="#f0c54e" />
         </View>
         </View>
       </View>
