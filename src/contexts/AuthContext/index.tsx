@@ -128,27 +128,6 @@ const AuthProvider = ({ children }: Props) => {
     storeObjectData("userData", null);
     destroyUser();
   };
-  /* 
-  const handleRegister = (
-    params: RegisterParams,
-    errorCallback?: ErrCallbackType
-  ) => {
-    createUser(params)
-      .then((res) => {
-        if (res.error) {
-          if (errorCallback) errorCallback(res.error);
-        } else {
-          handleLogin(
-            { email: params.email, password: params.password },
-            errorCallback
-          );
-        }
-      })
-      .catch((err: { [key: string]: string }) =>
-        errorCallback ? errorCallback(err) : null
-      );
-  }; 
-  */
 
   const values: AuthValuesType = {
     user,
