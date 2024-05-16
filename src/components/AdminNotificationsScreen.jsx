@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const dummyNotifications = [
   {
@@ -75,13 +76,18 @@ const dummyNotifications = [
 ];
 
 async function fetchNotifications() {
+  const token = await AsyncStorage.getItem("token");
   try {
     return await fetch("https://tfts.yalin.app/reports", {
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-    }).then((response) => response.json());
+    }).then((response) => {
+      return response.json();
+    });
   } catch (error) {
+    console.error("Error fetching notifications:", error);
     return dummyNotifications;
   }
 }
@@ -104,15 +110,17 @@ const AdminNotificationsScreen = () => {
   }, []);
 
   useEffect(() => {
-    fetchNotifications().then(setReports);
+    fetchNotifications().then(setNotifications);
   }, []);
 
   useEffect(() => {
     if (sortType) {
-      const count = reports.filter(report => report.type === sortType).length;
+      const count = notifications.filter(
+        (report) => report.type === sortType
+      ).length;
       setReportCount(count);
     }
-  }, [sortType, reports]);
+  }, [sortType, notifications]);
 
   const closePopUp = () => {
     setIsPopUpVisible(false);
@@ -269,7 +277,9 @@ const AdminNotificationsScreen = () => {
         >
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
-        <Text style={{ fontSize: 18, fontWeight: "bold" }}>{reportCount}</Text>
+        <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+          {notifications.length}
+        </Text>
       </View>
       <FlatList
         data={notifications}
