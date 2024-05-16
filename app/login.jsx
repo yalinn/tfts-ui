@@ -14,7 +14,7 @@ const LoginScreen = () => {
     if (user && user.userType || user && user.userType === "") {
       switch (user.userType) {
         default:
-          router.replace("/routes");
+          router.replace("/");
           break;
       }
     }
