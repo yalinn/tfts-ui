@@ -14,6 +14,8 @@ import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import { socket } from "@/contexts/SocketContext/socket";
 import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
+import busIcon from '../assets/busicon.png'; 
+
 
 const UserDriverHomeScreen = () => {
   const capacity = 10;
@@ -234,6 +236,7 @@ const UserDriverHomeScreen = () => {
             }}
             title="Your Location"
             description="Here you are"
+            image={busIcon}
           />
         )}
       </MapView>

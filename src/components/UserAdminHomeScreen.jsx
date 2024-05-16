@@ -15,6 +15,8 @@ import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location"; // Updated import for expo-location
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useRouter } from "expo-router";
+import busIcon from '../assets/busicon.png'; 
+
 
 const dummyNotifications = [
   {
@@ -289,6 +291,7 @@ const UserAdminHomeScreen = () => {
                 }}
                 title="Your Location"
                 description="Here you are"
+                image={busIcon}
               />
             )}
             {fooEvents
