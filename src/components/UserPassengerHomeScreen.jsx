@@ -132,6 +132,7 @@ const UserPassengerHomeScreen = () => {
             }}
             title="Your Location"
             description="Here you are"
+            image={userIcon}
           />
         )}
         {fooEvents
@@ -142,7 +143,7 @@ const UserPassengerHomeScreen = () => {
               coordinate={foo.location}
               title={"Driver: " + foo.driverId}
               description="Here you are"
-              image={userIcon}
+              image={busIcon}
             />
           ))}
       </MapView>
