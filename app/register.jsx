@@ -22,10 +22,7 @@ const RegisterScreen = () => {
   }, [user]);
 
   const handleRegister = () => {
-    if (password !== confirmPassword, (err) => {
-      console.log({ err });
-      alert("Somehow palpatine returned");
-    }) {
+    if (password !== confirmPassword) {
       alert("Passwords do not match");
       return;
     }
