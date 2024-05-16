@@ -7,18 +7,104 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
+  Button,
 } from "react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const dummyRoutes = [
+  {
+    id: "1",
+    name: "Batikent",
+    plates: ["06 C 123", "06 C 124", "06 C 125"],
+    paths: ["path1", "path2", "path3", "path4", "path5"],
+    stops: [
+      "name:,lat:,long:",
+      "name:,lat:,long:",
+      "name:,lat:,long:",
+      "name:,lat:,long:",
+      "name:,lat:,long:",
+    ],
+  },
+  {
+    id: "2",
+    name: "Kizilay",
+    plates: ["06 C 126", "06 C 127", "06 C 128"],
+    stops: [
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+    ],
+  },
+  {
+    id: "3",
+    name: "Balgat",
+    plates: ["06 C 129"],
+    stops: [
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+    ],
+  },
+  {
+    id: "4",
+    name: "Cankaya",
+    plates: ["06 C 130", "06 C 131"],
+    stops: [
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+    ],
+  },
+  {
+    id: "5",
+    name: "Etimesgut",
+    plates: ["06 C 132"],
+    stops: [
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+      "lat:,long:",
+    ],
+  },
+];
+
+async function fetchRoutes() {
+  const token = await AsyncStorage.getItem("token");
+  try {
+    return await fetch("https://tfts.yalin.app/roads", {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }).then((response) => {
+      return response.json();
+    });
+  } catch (error) {
+    console.error("Error fetching roads:", error);
+    return dummyRoutes;
+  }
+}
 
 const AdminAllRoutesScreen = () => {
-    
   const { logout } = useAuth();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-
-  const [sortType, setSortType] = useState(null);
+  const [roads, setRoads] = useState([]);
+  const [sortType, setSortType] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
-
+  useEffect(() => {
+    fetchRoutes().then((r) => {
+      setRoads(r || dummyRoutes);
+    });
+  }, []);
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
@@ -27,72 +113,48 @@ const AdminAllRoutesScreen = () => {
     setIsPopUpVisible(false);
   };
 
-
   const navigation = useNavigation();
+  useEffect(() => {
+    setRoads((roads) =>
+      roads.sort((a, b) => {
+        if (sortType === "") return 0;
 
-  const dummyRoutes = [
-    {
-      id: "1",
-      name: "Batikent",
-      plates: ["06 C 123", "06 C 124", "06 C 125",],
-      paths: ["path1", "path2", "path3", "path4", "path5"],
-      stops: [ "name:,lat:,long:", "name:,lat:,long:", "name:,lat:,long:", "name:,lat:,long:", "name:,lat:,long:"],
-    },
-    {
-      id: "2",
-      name: "Kizilay",
-      plates: ["06 C 126", "06 C 127", "06 C 128",],
-      stops: [ "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:"],
-    },
-    {
-      id: "3",
-      name: "Balgat",
-      plates: ["06 C 129",],
-      stops: [ "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:"],
-    },
-    {
-      id: "4",
-      name: "Cankaya",
-      plates: ["06 C 130", "06 C 131",],
-      stops: [ "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:"],
-    },
-    {
-      id: "5",
-      name: "Etimesgut",
-      plates: ["06 C 132",],
-      stops: [ "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:", "lat:,long:"],
-    },
-    
-  ];
+        let comparison = 0;
+        if (a[sortType] > b[sortType]) {
+          comparison = 1;
+        } else if (a[sortType] < b[sortType]) {
+          comparison = -1;
+        }
 
-  const sortedRoutes = [...dummyRoutes].sort((a, b) => {
-    if (sortType === null) return 0;
-
-    let comparison = 0;
-    if (a[sortType] > b[sortType]) {
-      comparison = 1;
-    } else if (a[sortType] < b[sortType]) {
-      comparison = -1;
-    }
-
-    return sortAsc ? comparison : -comparison;
-  });
+        return sortAsc ? comparison : -comparison;
+      })
+    );
+  }, [sortType, sortAsc, roads]);
 
   const renderItem = ({ item }) => (
-  <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 10 }}>
-    <Text style={{ fontSize: 18 }}>{item.name}</Text>
-    <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
-    <Button 
-      title="Details" 
-      onPress={() => navigation.navigate('RoutePage', { routeId: item.id })}
-    />
-  </View>
-);
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        padding: 10,
+      }}
+    >
+      <Text style={{ fontSize: 18 }}>{item.name}</Text>
+      <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
+      <Button
+        title="Details"
+        onPress={() => navigation.navigate("RoutePage", { routeId: item.id })}
+      />
+    </View>
+  );
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backButton}
+        >
           <Image
             source={require("@/assets/backicon.png")}
             style={styles.backIcon}
@@ -172,90 +234,90 @@ const AdminAllRoutesScreen = () => {
         </TouchableOpacity>
       </View>
       <FlatList
-        data={sortedRoutes}
+        data={roads}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ backgroundColor: "#d7a948" }}
       />
     </View>
   );
-  };
-  
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: "#333333",
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#333333",
+  },
+  header: {
+    backgroundColor: "#f0c54e",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: 24,
+    paddingVertical: 10,
+  },
+  logo: {
+    width: 250,
+    height: 50,
+  },
+  backIcon: {
+    position: "absolute",
+    top: 25,
+    left: 20,
+    width: 40,
+    height: 40,
+  },
+  backButton: {
+    position: "absolute",
+    top: 5,
+    left: 10,
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+  },
+  popupTrigger: {
+    position: "absolute",
+    top: 15,
+    right: 0,
+    zIndex: 999,
+    backgroundColor: "#f0c54e",
+    padding: 10,
+    borderRadius: 5,
+  },
+  iconContainer: {
+    marginBottom: 10,
+  },
+  userIcon: {
+    width: 50,
+    height: 50,
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
+    marginTop: 30,
+    marginRight: 20,
+  },
+  modalView: {
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
     },
-    header: {
-      backgroundColor: "#f0c54e",
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      fontSize: 24,
-      paddingVertical: 10,
-    },
-    logo: {
-      width: 250,
-      height: 50,
-    },
-    backIcon: {
-      position: "absolute",
-      top: 25,
-      left: 20,
-      width: 40,
-      height: 40,
-    },
-    backButton: {
-      position: "absolute",
-      top: 5,
-      left: 10,
-      backgroundColor: "#f0c54e",
-      borderRadius: 5,
-    },
-    popupTrigger: {
-      position: "absolute",
-      top: 15,
-      right: 0,
-      zIndex: 999,
-      backgroundColor: "#f0c54e",
-      padding: 10,
-      borderRadius: 5,
-    },
-    iconContainer: {
-      marginBottom: 10,
-    },
-    userIcon: {
-      width: 50,
-      height: 50,
-    },
-    centeredView: {
-      flex: 1,
-      justifyContent: "flex-start",
-      alignItems: "flex-end",
-      marginTop: 30,
-      marginRight: 20,
-    },
-    modalView: {
-      backgroundColor: "#f0c54e",
-      borderRadius: 5,
-      padding: 10,
-      shadowColor: "#000",
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      elevation: 5,
-    },
-    closeText: {
-      alignSelf: "flex-end",
-      fontSize: 18,
-    },
-    optionText: {
-      paddingVertical: 8,
-      fontSize: 16,
-    },
-  });
-  
-  export default AdminAllRoutesScreen;
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  closeText: {
+    alignSelf: "flex-end",
+    fontSize: 18,
+  },
+  optionText: {
+    paddingVertical: 8,
+    fontSize: 16,
+  },
+});
+
+export default AdminAllRoutesScreen;
