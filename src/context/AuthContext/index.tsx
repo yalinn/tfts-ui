@@ -30,7 +30,7 @@ const getData = async (key: string) => {
     const value = await AsyncStorage.getItem(key);
     if (value !== null) {
       // value previously stored
-      console.log({ value });
+      /* console.log({ value }); */
       return value;
     }
   } catch (e) {
@@ -66,7 +66,7 @@ const defaultProvider: AuthValuesType = {
   login: () => Promise.resolve(),
   logout: () => Promise.resolve(),
   setIsInitialized: () => Boolean,
-  //register: () => Promise.resolve(),
+  register: () => Promise.resolve(),
 };
 
 const AuthContext = createContext(defaultProvider);
@@ -112,10 +112,17 @@ const AuthProvider = ({ children }: Props) => {
     params: LoginParams,
     errorCallback?: ErrCallbackType
   ) => {
-    postUser({ username: params.username, password: params.password })
+    patchUser({ username: params.username, password: params.password })
       .then(async (res) => {
-        if (res) setUser({ ...res });
-        else throw new Error("Invalid credentials");
+        if (res.token) {
+          storeData("token", res.token).then(() => {
+            getUser().then((data) => {
+              setUser({ ...data });
+            });
+          });
+        } else {
+          throw new Error("Invalid username or password");
+        }
       })
       .catch((err) => {
         if (errorCallback) errorCallback(err);
@@ -129,6 +136,27 @@ const AuthProvider = ({ children }: Props) => {
     destroyUser();
   };
 
+  const handleRegister = (
+    params: LoginParams,
+    errorCallback?: ErrCallbackType
+  ) => {
+    postUser({ username: params.username, password: params.password })
+      .then(async (res) => {
+        if (res.token) {
+          storeData("token", res.token).then(() => {
+            getUser().then((data) => {
+              setUser({ ...data });
+            });
+          });
+        } else {
+          throw new Error("Username already exists");
+        }
+      })
+      .catch((err) => {
+        if (errorCallback) errorCallback(err);
+      });
+  };
+
   const values: AuthValuesType = {
     user,
     loading,
@@ -138,15 +166,15 @@ const AuthProvider = ({ children }: Props) => {
     setIsInitialized,
     login: handleLogin,
     logout: handleLogout,
-    //register: handleRegister,
+    register: handleRegister,
   };
 
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;
 };
 
-function postUser({ username, password }) {
+function patchUser({ username, password }) {
   return fetch("https://tfts.yalin.app/session", {
-    method: "POST",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
@@ -161,17 +189,25 @@ function postUser({ username, password }) {
 }
 
 function getUser() {
-  return fetch("https://tfts.yalin.app/session", {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  }).then((response) => {
-    if (response.ok) {
-      return response.json();
-    } else {
+  return getData("token")
+    .then((token) => {
+      return fetch("https://tfts.yalin.app/session", {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+      }).then((response) => {
+        if (response.ok) {
+          return response.json();
+        } else {
+          return null;
+        }
+      });
+    })
+    .catch((err) => {
+      console.log({ err });
       return null;
-    }
-  });
+    });
 }
 
 function destroyUser() {
@@ -180,6 +216,22 @@ function destroyUser() {
     headers: {
       "Content-Type": "application/json",
     },
+  });
+}
+
+function postUser({ username, password }) {
+  return fetch("https://tfts.yalin.app/session", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username, password }),
+  }).then((response) => {
+    if (response.ok) {
+      return response.json();
+    } else {
+      return null;
+    }
   });
 }
 

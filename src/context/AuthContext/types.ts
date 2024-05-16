@@ -7,7 +7,6 @@ export type LoginParams = {
 
 export type RegisterParams = {
   email: string;
-  phone: string;
   password: string;
 };
 
@@ -28,5 +27,5 @@ export type AuthValuesType = {
   setUser: (value: UserDataType | null) => void;
   setIsInitialized: (value: boolean) => void;
   login: (params: LoginParams, errorCallback?: ErrCallbackType) => void;
-  //register: (params: RegisterParams, errorCallback?: ErrCallbackType) => void;
+  register: (params: LoginParams, errorCallback?: ErrCallbackType) => void;
 };
