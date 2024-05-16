@@ -14,27 +14,34 @@ import * as Location from "expo-location"; // Updated import for expo-location
 import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 import { useAuth } from "@/contexts/AuthContext";
-import { getItem } from "expo-secure-store";
+import { getItem } from "@/utils/AsyncStorage";
 
-function postReport(type, user, location) {
-  const token = getItem("token");
-  fetch("https://tfts.yalin.app/reports", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      notifier: user.id,
-      type: type,
-      plate: "06 C 123",
-      route: "Çankaya",
-      location: {
-        latitude: location.latitude,
-        longitude: location.longitude,
+async function postReport(type, user, location) {
+  const token = await getItem("token");
+  try {
+    return fetch("https://tfts.yalin.app/reports", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-    }),
-  });
+      body: JSON.stringify({
+        notifier: user.id,
+        type: type,
+        plate: "06 C 123",
+        route: "Çankaya",
+        location: {
+          latitude: location.latitude,
+          longitude: location.longitude,
+        },
+      }),
+    }).then((response) => {
+      return response.json();
+    });
+  } catch (error) {
+    console.error("Error posting report:", error);
+    return { error };
+  }
 }
 
 const UserPassengerHomeScreen = () => {
