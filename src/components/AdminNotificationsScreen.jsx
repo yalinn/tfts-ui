@@ -103,13 +103,6 @@ const AdminNotificationsScreen = () => {
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
-
-  useEffect(() => {
-    fetchNotifications().then((notifications) => {
-      setNotifications(notifications);
-    });
-  }, []);
-
   useEffect(() => {
     fetchNotifications().then(setNotifications);
   }, []);
