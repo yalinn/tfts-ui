@@ -195,56 +195,6 @@ const AdminNotificationsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPressIn={() => navigation.goBack()}
-          style={styles.backButton}
-        >
-          <Image
-            source={require("@/assets/backicon.png")}
-            style={styles.backIcon}
-            resizeMode="contain"
-          />
-        </TouchableOpacity>
-        <Image
-          source={require("@/assets/tftslogo.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
-          <View style={styles.iconContainer}>
-            <Image
-              source={require("@/assets/usericon.png")}
-              style={styles.userIcon}
-              resizeMode="contain"
-            />
-          </View>
-        </TouchableOpacity>
-        <Modal
-          animationType="fade"
-          transparent={true}
-          visible={isPopUpVisible}
-          onRequestClose={closePopUp}
-        >
-          <View style={styles.centeredView}>
-            <View style={styles.modalView}>
-              <TouchableOpacity onPressIn={closePopUp}>
-                <Text style={styles.closeText}>X</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPressIn={() => {
-                  /*Settings Logic */
-                }}
-              >
-                <Text style={styles.optionText}>Settings</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPressIn={logout}>
-                <Text style={styles.optionText}>Logout</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
-      </View>
       <View
         style={{
           flexDirection: "row",

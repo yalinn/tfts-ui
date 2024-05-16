@@ -173,42 +173,6 @@ const UserDriverHomeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Image
-          source={require('@/assets/tftslogo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
-      <View style={styles.iconContainer}>
-        <Image
-          source={require('@/assets/usericon.png')}
-          style={styles.userIcon}
-          resizeMode="contain"
-        />
-     </View>
-      </TouchableOpacity>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={isPopUpVisible}
-        onRequestClose={closePopUp}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <TouchableOpacity onPressIn={closePopUp}>
-              <Text style={styles.closeText}>X</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPressIn={() => { /*Settings Logic */ }}>
-              <Text style={styles.optionText}>Settings</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPressIn={logout}>
-              <Text style={styles.optionText}>Logout</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-      </View>
       <View style={styles.infoTextContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Plate: 06 C 2000

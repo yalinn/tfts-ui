@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigation } from "expo-router";
 import { useState } from "react";
 import {
   View,
@@ -12,7 +13,7 @@ import {
 export default function AppHeader() {
   const { logout } = useAuth();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-
+  const navigation = useNavigation();
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
@@ -23,12 +24,22 @@ export default function AppHeader() {
 
   return (
     <View style={styles.header}>
+      <TouchableOpacity
+        onPressIn={() => navigation.goBack()}
+        style={styles.backButton}
+      >
+        <Image
+          source={require("@/assets/backicon.png")}
+          style={styles.backIcon}
+          resizeMode="contain"
+        />
+      </TouchableOpacity>
       <Image
         source={require("@/assets/tftslogo.png")}
         style={styles.logo}
         resizeMode="contain"
       />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+      <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
         <View style={styles.iconContainer}>
           <Image
             source={require("@/assets/usericon.png")}
@@ -45,17 +56,17 @@ export default function AppHeader() {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => {
+              onPressIn={() => {
                 /*Settings Logic */
               }}
             >
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -66,10 +77,36 @@ export default function AppHeader() {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    backgroundColor: "#f0c54e",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: 24,
+    paddingVertical: 10,
+  },
+  logo: {
+    width: 250,
+    height: 50,
+  },
+  backIcon: {
+    position: "absolute",
+    top: 25,
+    left: 20,
+    width: 40,
+    height: 40,
+  },
+  backButton: {
+    position: "absolute",
+    top: 5,
+    left: 10,
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+  },
   popupTrigger: {
     position: "absolute",
     top: 15,
-    right: 20,
+    right: 0,
     zIndex: 999,
     backgroundColor: "#f0c54e",
     padding: 10,
@@ -109,18 +146,5 @@ const styles = StyleSheet.create({
   optionText: {
     paddingVertical: 8,
     fontSize: 16,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: "#333333",
-  },
-  header: {
-    backgroundColor: "#f0c54e",
-    alignItems: "center",
-    paddingVertical: 10,
-  },
-  logo: {
-    width: 250,
-    height: 50,
   },
 });

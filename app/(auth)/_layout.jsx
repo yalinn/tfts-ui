@@ -3,9 +3,9 @@ export const unstable_settings = {
 };
 
 import { Redirect, Slot } from "expo-router";
+import { Text } from "react-native";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { Text } from "react-native";
 import { LocationProvider } from "@/contexts/Location";
 
 export default function AppLayout() {

@@ -15,8 +15,7 @@ import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { getItem } from "@/utils/AsyncStorage";
-import busIcon from '../assets/busicon.png'; 
-
+import busIcon from "../assets/busicon.png";
 
 async function postReport(type, user, location) {
   const token = await getItem("token");
@@ -174,46 +173,6 @@ const UserPassengerHomeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Image
-          source={require("@/assets/tftslogo.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
-          <View style={styles.iconContainer}>
-            <Image
-              source={require("@/assets/usericon.png")}
-              style={styles.userIcon}
-              resizeMode="contain"
-            />
-          </View>
-        </TouchableOpacity>
-        <Modal
-          animationType="fade"
-          transparent={true}
-          visible={isPopUpVisible}
-          onRequestClose={closePopUp}
-        >
-          <View style={styles.centeredView}>
-            <View style={styles.modalView}>
-              <TouchableOpacity onPressIn={closePopUp}>
-                <Text style={styles.closeText}>X</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPressIn={() => {
-                  /*Settings Logic */
-                }}
-              >
-                <Text style={styles.optionText}>Settings</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPressIn={logout}>
-                <Text style={styles.optionText}>Logout</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Modal>
-      </View>
       <View style={styles.infoTextContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Your Car is Here
@@ -404,15 +363,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#333333",
-  },
-  header: {
-    backgroundColor: "#f0c54e",
-    alignItems: "center",
-    paddingVertical: 10,
-  },
-  logo: {
-    width: 250,
-    height: 50,
   },
   infoTextContainer: {
     paddingHorizontal: 20,
