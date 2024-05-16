@@ -104,7 +104,13 @@ const AdminNotificationsScreen = () => {
     setIsPopUpVisible(true);
   };
   useEffect(() => {
-    fetchNotifications().then(setNotifications);
+    fetchNotifications().then((n) => {
+      if (n?.error) {
+        logout();
+        return;
+      }
+      setNotifications(n || []);
+    });
   }, []);
 
   useEffect(() => {
