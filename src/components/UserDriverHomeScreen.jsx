@@ -144,7 +144,7 @@ const UserDriverHomeScreen = () => {
       return (
         <TouchableOpacity
           style={[styles.button, styles.carFullButton]}
-          onPress={() => setIsCarFull(false)}
+          onPressIn={() => setIsCarFull(false)}
         >
           <Text style={styles.buttonText}>Car is Full</Text>
         </TouchableOpacity>
@@ -152,10 +152,10 @@ const UserDriverHomeScreen = () => {
     }
     return (
       <View style={styles.controlButtonsContainer}>
-        <TouchableOpacity style={[styles.button]} onPress={handleIncrease}>
+        <TouchableOpacity style={[styles.button]} onPressIn={handleIncrease}>
           <Text style={styles.buttonText}>Increase +</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.button]} onPress={handleDecrease}>
+        <TouchableOpacity style={[styles.button]} onPressIn={handleDecrease}>
           <Text style={styles.buttonText}>Decrease -</Text>
         </TouchableOpacity>
       </View>
@@ -176,7 +176,7 @@ const UserDriverHomeScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-        <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
       <View style={styles.iconContainer}>
         <Image
           source={require('@/assets/usericon.png')}
@@ -193,13 +193,13 @@ const UserDriverHomeScreen = () => {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+            <TouchableOpacity onPressIn={() => { /*Settings Logic */ }}>
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -239,7 +239,7 @@ const UserDriverHomeScreen = () => {
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[styles.button, { backgroundColor: "#f0c54e", width: 300 }]}
-          onPress={toggleRoute}
+          onPressIn={toggleRoute}
         >
           <Text style={[styles.buttonText, { fontSize: 27 }]}>
             {isRouteStarted ? "End Route" : "Start Route"}

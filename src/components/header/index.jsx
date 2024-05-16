@@ -26,7 +26,7 @@ const HeaderBar = () => {
         style={styles.logo}
         resizeMode="contain"
       />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+      <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
         <View style={styles.iconContainer}>
           <Image
             source={require("@/assets/usericon.png")}
@@ -43,17 +43,17 @@ const HeaderBar = () => {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => {
+              onPressIn={() => {
                 /*Settings Logic */
               }}
             >
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>

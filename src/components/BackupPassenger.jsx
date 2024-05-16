@@ -131,7 +131,7 @@ const UserPassengerHomeScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+      <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
   <View style={styles.iconContainer}>
     <Image
       source={require('@/assets/usericon.png')}
@@ -148,13 +148,13 @@ const UserPassengerHomeScreen = () => {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+            <TouchableOpacity onPressIn={() => { /*Settings Logic */ }}>
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -214,13 +214,13 @@ const UserPassengerHomeScreen = () => {
     >
       <View style={styles.centeredView}>
         <View style={styles.modalView}>
-          <TouchableOpacity onPress={closePopUp}>
+          <TouchableOpacity onPressIn={closePopUp}>
             <Text style={styles.closeText}>X</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+          <TouchableOpacity onPressIn={() => { /*Settings Logic */ }}>
             <Text style={styles.optionText}>Settings</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={logout}>
+          <TouchableOpacity onPressIn={logout}>
             <Text style={styles.optionText}>Logout</Text>
           </TouchableOpacity>
         </View>
@@ -234,22 +234,22 @@ const UserPassengerHomeScreen = () => {
     >
       <View style={styles.notificationModalCenteredView}>
         <View style={styles.notificationModalView}>
-        <TouchableOpacity onPress={() => setIsNotificationModalVisible(false)}>
+        <TouchableOpacity onPressIn={() => setIsNotificationModalVisible(false)}>
             <Text style={styles.closeText}>X</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 1')}>
+          <TouchableOpacity onPressIn={() => handleSelectNotificationType('Type 1')}>
             <Text style={styles.optionText}>Type 1</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 2')}>
+          <TouchableOpacity onPressIn={() => handleSelectNotificationType('Type 2')}>
             <Text style={styles.optionText}>Type 2</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 3')}>
+          <TouchableOpacity onPressIn={() => handleSelectNotificationType('Type 3')}>
             <Text style={styles.optionText}>Type 3</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleSelectNotificationType('Type 4')}>
+          <TouchableOpacity onPressIn={() => handleSelectNotificationType('Type 4')}>
             <Text style={styles.optionText}>Type 4</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={handleSendNotification} disabled={!selectedNotificationType}>
+          <TouchableOpacity onPressIn={handleSendNotification} disabled={!selectedNotificationType}>
             <Text style={styles.optionText}>Send Notification</Text>
           </TouchableOpacity>
         </View>
@@ -261,7 +261,7 @@ const UserPassengerHomeScreen = () => {
             styles.button1,
             { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
           ]}
-          onPress={toggleRegistration}
+          onPressIn={toggleRegistration}
         >
           <Text style={[styles.button1Text, { fontSize: 20 }]}>
             {isRegistered ? "Unregister from Car" : "Register to Car"}
@@ -274,7 +274,7 @@ const UserPassengerHomeScreen = () => {
             styles.button2,
             { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
           ]}
-          onPress={() => setIsNotificationModalVisible((prev) => !prev)}
+          onPressIn={() => setIsNotificationModalVisible((prev) => !prev)}
         >
           <Text style={[styles.button2Text, { fontSize: 20 }]}>
             Emergency Problem?
