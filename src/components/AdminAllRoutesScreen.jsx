@@ -148,7 +148,7 @@ const AdminAllRoutesScreen = () => {
       <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
       <Button
         title="Details"
-        onPress={() => navigation.navigate("RoutePage", { routeId: item.id })}
+        onPressIn={() => navigation.navigate("RoutePage", { routeId: item.id })}
       />
     </View>
   );
@@ -157,7 +157,7 @@ const AdminAllRoutesScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPressIn={() => navigation.goBack()}
           style={styles.backButton}
         >
           <Image
@@ -171,7 +171,7 @@ const AdminAllRoutesScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-        <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
           <View style={styles.iconContainer}>
             <Image
               source={require("@/assets/usericon.png")}
@@ -188,17 +188,17 @@ const AdminAllRoutesScreen = () => {
         >
           <View style={styles.centeredView}>
             <View style={styles.modalView}>
-              <TouchableOpacity onPress={closePopUp}>
+              <TouchableOpacity onPressIn={closePopUp}>
                 <Text style={styles.closeText}>X</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => {
+                onPressIn={() => {
                   /*Settings Logic */
                 }}
               >
                 <Text style={styles.optionText}>Settings</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={logout}>
+              <TouchableOpacity onPressIn={logout}>
                 <Text style={styles.optionText}>Logout</Text>
               </TouchableOpacity>
             </View>
@@ -214,7 +214,7 @@ const AdminAllRoutesScreen = () => {
         }}
       >
         <TouchableOpacity
-          onPress={() => {
+          onPressIn={() => {
             setSortType("type");
             setSortAsc(!sortAsc);
           }}
@@ -222,7 +222,7 @@ const AdminAllRoutesScreen = () => {
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => {
+          onPressIn={() => {
             setSortType("date");
             setSortAsc(!sortAsc);
           }}
@@ -230,7 +230,7 @@ const AdminAllRoutesScreen = () => {
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Time</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => {
+          onPressIn={() => {
             setSortType("route");
             setSortAsc(!sortAsc);
           }}

@@ -27,7 +27,7 @@ const AdminRouteEditorScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+      <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
   <View style={styles.iconContainer}>
     <Image
       source={require('@/assets/usericon.png')}
@@ -44,13 +44,13 @@ const AdminRouteEditorScreen = () => {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+            <TouchableOpacity onPressIn={() => { /*Settings Logic */ }}>
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -95,7 +95,7 @@ const AdminRouteEditorScreen = () => {
             styles.button1,
             { backgroundColor: "#f0c54e", width: 100, marginBottom: 5 },
           ]}
-          onPress={0}
+          onPressIn={0}
         >
           <Text style={[styles.button1Text, { fontSize: 20 }]}>
             Add Route
@@ -106,7 +106,7 @@ const AdminRouteEditorScreen = () => {
             styles.button2,
             { backgroundColor: "#f0c54e", width: 100, marginBottom: 5 },
           ]}
-          onPress={1}
+          onPressIn={1}
         >
           <Text style={[styles.button2Text, { fontSize: 20 }]}>
             Edit Route
@@ -117,7 +117,7 @@ const AdminRouteEditorScreen = () => {
             styles.button3,
             { backgroundColor: "#f0c54e", width: 100, marginBottom: 5 },
           ]}
-          onPress={2}
+          onPressIn={2}
         >
           <Text style={[styles.button3Text, { fontSize: 20 }]}>
             Save

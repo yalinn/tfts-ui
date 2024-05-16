@@ -138,7 +138,7 @@ const UserAdminHomeScreen = () => {
   }, []);
 
   const renderItem = ({ item }) => (
-    <TouchableOpacity onPress={() => {}}>
+    <TouchableOpacity onPressIn={() => {}}>
       <View style={styles.notificationItem}>
         <Text style={styles.notificationText}>
           {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
@@ -224,7 +224,7 @@ const UserAdminHomeScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-        <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+        <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
           <View style={styles.iconContainer}>
             <Image
               source={require("@/assets/usericon.png")}
@@ -241,17 +241,18 @@ const UserAdminHomeScreen = () => {
         >
           <View style={styles.centeredView}>
             <View style={styles.modalView}>
-              <TouchableOpacity onPress={closePopUp}>
+              <TouchableOpacity onPressIn={closePopUp}>
                 <Text style={styles.closeText}>X</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => {
+                onPressIn={() => {
                   /*Settings Logic */
+                  console.log("asdsad")
                 }}
               >
                 <Text style={styles.optionText}>Settings</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={logout}>
+              <TouchableOpacity onPressIn={logout}>
                 <Text style={styles.optionText}>Logout</Text>
               </TouchableOpacity>
             </View>
@@ -278,7 +279,7 @@ const UserAdminHomeScreen = () => {
               longitudeDelta: 0.01,
             }}
             region={region} // Set the region to focus on user's location
-            onPress={handlePress}
+            onPressIn={handlePress}
           >
             {userLocation && (
               <Marker
@@ -328,17 +329,17 @@ const UserAdminHomeScreen = () => {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => {
+              onPressIn={() => {
                 /*Settings Logic */
               }}
             >
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>

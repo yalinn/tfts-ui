@@ -27,7 +27,7 @@ const AdminSelectedRouteScreen = () => {
           style={styles.logo}
           resizeMode="contain"
         />
-      <TouchableOpacity onPress={openPopUp} style={styles.popupTrigger}>
+      <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
   <View style={styles.iconContainer}>
     <Image
       source={require('@/assets/usericon.png')}
@@ -44,13 +44,13 @@ const AdminSelectedRouteScreen = () => {
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPress={closePopUp}>
+            <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { /*Settings Logic */ }}>
+            <TouchableOpacity onPressIn={() => { /*Settings Logic */ }}>
               <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={logout}>
+            <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -95,7 +95,7 @@ const AdminSelectedRouteScreen = () => {
             styles.button1,
             { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
           ]}
-          onPress={toggleRegistration}
+          onPressIn={toggleRegistration}
         >
           <Text style={[styles.button1Text, { fontSize: 20 }]}>
             Routes
@@ -106,7 +106,7 @@ const AdminSelectedRouteScreen = () => {
             styles.button2,
             { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
           ]}
-          onPress={toggleRegistration}
+          onPressIn={toggleRegistration}
         >
           <Text style={[styles.button2Text, { fontSize: 20 }]}>
             Notifications

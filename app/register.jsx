@@ -2,7 +2,7 @@ import { useAuth } from "@/context/AuthContext";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
 
 const RegisterScreen = () => {
   const navigation = useNavigation();
@@ -12,7 +12,7 @@ const RegisterScreen = () => {
   const { register, user } = useAuth();
 
   useEffect(() => {
-    if (user && user.userType || user && user.userType === "") {
+    if ((user && user.userType) || (user && user.userType === "")) {
       switch (user.userType) {
         default:
           router.replace("/");
@@ -20,7 +20,7 @@ const RegisterScreen = () => {
       }
     }
   }, [user]);
-  
+
   const handleRegister = () => {
     if (password !== confirmPassword) {
       alert("Passwords do not match");
@@ -30,7 +30,7 @@ const RegisterScreen = () => {
     register({ username, password }, (err) => {
       console.log({ err });
       alert("Could not register");
-      router.replace("/register")
+      router.replace("/register");
     });
   };
 
@@ -71,57 +71,58 @@ const RegisterScreen = () => {
           <Button title="Register" onPress={handleRegister} color="#f0c54e" />
         </View>
         <Button
-  title="Go Back"
-  onPress={() => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    } else {
-      navigation.navigate('login');
-    }
-  }}
-  color="#f0c54e"
-/>
+          title="Go Back"
+          onPress={() => {
+            if (navigation.canGoBack()) {
+              navigation.goBack();
+            } else {
+              navigation.navigate("login");
+            }
+          }}
+          color="#f0c54e"
+        />
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: "#333333",
-    },
-    header: {
-      backgroundColor: "#f0c54e",
-      alignItems: "center",
-      paddingVertical: 1,
-    },
-    logo: {
-      width: 250,
-      height: 50,
-    },
-    form: {
-      flex: 1,
-      paddingTop: 40,
-      paddingHorizontal: 20,
-    },
-    label: {
-      color: "#FFFFFF",
-      marginBottom: 5,
-    },
-    input: {
-      borderWidth: 1,
-      borderColor: "#ccc",
-      borderRadius: 5,
-      width: "100%",
-      marginBottom: 15,
-      padding: 10,
-      backgroundColor: "#FFFFFF",
-    },
-    registerButtonContainer: {
-        width: "100%",
-        flexGrow: 1,
-        marginTop: 100,     },
-  });
+  container: {
+    flex: 1,
+    backgroundColor: "#333333",
+  },
+  header: {
+    backgroundColor: "#f0c54e",
+    alignItems: "center",
+    paddingVertical: 1,
+  },
+  logo: {
+    width: 250,
+    height: 50,
+  },
+  form: {
+    flex: 1,
+    paddingTop: 40,
+    paddingHorizontal: 20,
+  },
+  label: {
+    color: "#FFFFFF",
+    marginBottom: 5,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 5,
+    width: "100%",
+    marginBottom: 15,
+    padding: 10,
+    backgroundColor: "#FFFFFF",
+  },
+  registerButtonContainer: {
+    width: "100%",
+    flexGrow: 1,
+    marginTop: 100,
+  },
+});
 
 export default RegisterScreen;
