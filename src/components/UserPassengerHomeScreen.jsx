@@ -14,17 +14,19 @@ import * as Location from "expo-location"; // Updated import for expo-location
 import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 import { useAuth } from "@/contexts/AuthContext";
+import { getItem } from "expo-secure-store";
 
 function postReport(type, user, location) {
+  const token = getItem("token");
   fetch("https://tfts.yalin.app/reports", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
       notifier: user.id,
       type: type,
-      date: 1711490000,
       plate: "06 C 123",
       route: "Çankaya",
       location: {

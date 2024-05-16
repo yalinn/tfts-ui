@@ -1,4 +1,4 @@
-import { socket } from "@/context/SocketContext/socket";
+import { socket } from "@/contexts/SocketContext/socket";
 import React, { useEffect, useState } from "react";
 import { View, Text, Image, StyleSheet, TouchableOpacity,Modal } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
