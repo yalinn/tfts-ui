@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import AdminNotificationsScreen from "@/components/AdminNotificationsScreen";
+import AdminAllRoutesScreen from "@/components/AdminAllRoutesScreen";
 
 const App = () => {
-    return <Fragment>{<AdminNotificationsScreen />}</Fragment>;
+    return <Fragment>{<AdminAllRoutesScreen />}</Fragment>;
 };
 
 export default App;
