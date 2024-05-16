@@ -10,19 +10,16 @@ import { socket } from "./socket";
 
 // ** Types
 import { SocketCtxValuesType } from "./types";
+import { useAuth } from "../AuthContext";
 
 // ** Defaults
 const defaultProvider: SocketCtxValuesType = {
-  location: null,
-  setLocation: () => null,
-  permissionGranted: true,
-  setPermissionGranted: () => null,
   isInitialized: false,
   setIsInitialized: () => null,
   loading: true,
   setLoading: () => null,
   isConnected: false,
-  fooEvents: [],
+  busList: [],
 };
 
 const SocketContext = createContext(defaultProvider);
@@ -34,53 +31,54 @@ type Props = {
 const SocketProvider = ({ children }: Props) => {
   // ** States
   const [loading, setLoading] = useState<boolean>(defaultProvider.loading);
-  const [location, setLocation] = useState<Record<any, any> | null>(
-    defaultProvider.location
-  );
-  const [permissionGranted, setPermissionGranted] = useState<boolean>(
-    defaultProvider.permissionGranted
-  );
   const [isInitialized, setIsInitialized] = useState<boolean>(
     defaultProvider.isInitialized
   );
   const [isConnected, setIsConnected] = useState(socket.connected);
-  const [fooEvents, setFooEvents] = useState([]);
+  const [busList, setBusList] = useState([]);
+  const { user } = useAuth();
 
+  function onBusMessage(message) {
+    setBusList((busList) => [
+      ...busList.filter((event) => event.driverId !== message.driverId),
+      message,
+    ]);
+  }
+  function onConnect() {
+    console.log("socket connected");
+    setIsConnected(true);
+  }
+
+  function onDisconnect() {
+    console.log("socket disconnected");
+    setIsConnected(false);
+  }
   useEffect(() => {
-    function onConnect() {
-      setIsConnected(true);
-    }
+    socket.connect();
+    socket.emit("hello", { type: user.userType || "user" });
 
-    function onDisconnect() {
-      setIsConnected(false);
-    }
-
-    function onFooEvent(value) {
-      setFooEvents((previous) => [...previous, value]);
-    }
-
+    socket.on("hereIam", onBusMessage);
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
-    socket.on("foo", onFooEvent);
+    const inr = setInterval(() => {
+      socket.emit("whereUat");
+    }, 1000);
 
     return () => {
-      socket.off("connect", onConnect);
-      socket.off("disconnect", onDisconnect);
-      socket.off("foo", onFooEvent);
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.off("hereIam");
+      clearInterval(inr);
     };
   }, []);
 
   const values = {
     loading,
     setLoading,
-    location,
-    setLocation,
-    permissionGranted,
-    setPermissionGranted,
     isInitialized,
     setIsInitialized,
     isConnected,
-    fooEvents,
+    busList,
   };
 
   return (
@@ -88,5 +86,5 @@ const SocketProvider = ({ children }: Props) => {
   );
 };
 
-const useLocation = () => useContext(SocketContext);
-export { SocketContext, SocketProvider, useLocation };
+const useSocket = () => useContext(SocketContext);
+export { SocketContext, SocketProvider, useSocket };

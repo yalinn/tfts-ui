@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getItem } from "@/utils/AsyncStorage";
 import busIcon from "@/assets/busicon.png";
 import userIcon from "@/assets/usericon.png";
+import AppMap from "./AppMap";
 
 async function postReport(type, user, location) {
   const token = await getItem("token");
@@ -48,9 +49,6 @@ const UserPassengerHomeScreen = () => {
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
   const [userCount, setUserCount] = useState(7);
-  const [fooEvents, setFooEvents] = useState([]);
-  const [userLocation, setUserLocation] = useState(null);
-  const [region, setRegion] = useState(null);
   const { logout, user } = useAuth();
   const { location } = useLocation();
 
@@ -67,7 +65,7 @@ const UserPassengerHomeScreen = () => {
     // Send the notification here
     console.log(`Sending ${selectedNotificationType} notification`);
     try {
-      postReport(selectedNotificationType, user, userLocation);
+      postReport(selectedNotificationType, user, location);
     } catch (error) {
       console.error("Error sending notification: ", error);
     }
@@ -87,24 +85,6 @@ const UserPassengerHomeScreen = () => {
     setIsRegistered((prevState) => !prevState);
     setUserCount((prevCount) => (isRegistered ? prevCount - 1 : prevCount + 1));
   };
-  useEffect(() => {
-    socket.connect();
-    socket.emit("hello", { type: "passenger" });
-    function onFooEvent(value) {
-      setFooEvents((fooEvents) => [
-        ...fooEvents.filter((event) => event.driverId !== value.driverId),
-        value,
-      ]);
-    }
-    const inr = setInterval(() => {
-      socket.emit("whereUat");
-    }, 1000);
-    socket.on("hereIam", onFooEvent);
-    return () => {
-      socket.off("hereIam", onFooEvent);
-      clearInterval(inr);
-    };
-  }, [fooEvents]);
 
   return (
     <View style={styles.container}>
@@ -113,40 +93,7 @@ const UserPassengerHomeScreen = () => {
           Your Car is Here
         </Text>
       </View>
-      <MapView
-        provider={PROVIDER_GOOGLE}
-        style={styles.map}
-        initialRegion={{
-          latitude: 39.92113,
-          longitude: 32.85399,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }}
-        region={region} // Set the region to focus on user's location
-      >
-        {location && (
-          <Marker
-            coordinate={{
-              latitude: location.latitude,
-              longitude: location.longitude,
-            }}
-            title="Your Location"
-            description="Here you are"
-            image={userIcon}
-          />
-        )}
-        {fooEvents
-          .filter((foo) => foo.location)
-          .map((foo) => (
-            <Marker
-              key={foo.driverId}
-              coordinate={foo.location}
-              title={"Driver: " + foo.driverId}
-              description="Here you are"
-              image={busIcon}
-            />
-          ))}
-      </MapView>
+      <AppMap />
       <View style={styles.infoContainer}>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Capacity: {capacity}
