@@ -60,15 +60,15 @@ const SocketProvider = ({ children }: Props) => {
     socket.on("hereIam", onBusMessage);
     socket.on("connect", onConnect);
     socket.on("disconnect", onDisconnect);
-    const inr = setInterval(() => {
+    /* const inr = setInterval(() => {
       socket.emit("whereUat");
-    }, 1000);
+    }, 1000); */
 
     return () => {
       socket.off("connect");
       socket.off("disconnect");
       socket.off("hereIam");
-      clearInterval(inr);
+      /* clearInterval(inr); */
     };
   }, []);
 

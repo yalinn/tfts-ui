@@ -27,9 +27,18 @@ const UserDriverHomeScreen = () => {
   const { logout } = useAuth();
   const { location } = useLocation();
   useEffect(() => {
+    console.log({ location });
+  }, [location]);
+  useEffect(() => {
     socket.connect();
     socket.emit("hello", { type: "driver" });
-    socket.on("whereUat", (data) => {
+    const inr = setInterval(() => {
+      socket.emit("hereIam", {
+        driverId: socket.id,
+        location: location,
+      });
+    }, 1000);
+    /* socket.on("whereUat", (data) => {
       console.log({ data });
       socket.emit("hereIam", {
         ...data,
@@ -42,9 +51,10 @@ const UserDriverHomeScreen = () => {
         latitudeDelta: 0.015,
         longitudeDelta: 0.015,
       });
-    });
+    }); */
     return () => {
       socket.off("whereUat");
+      clearInterval(inr);
     };
   }, [userLocation]);
   const requestLocationPermission = async () => {
