@@ -11,7 +11,11 @@ export const setItem = async (key, value) => {
 export const getItem = async (key) => {
   try {
     const value = await AsyncStorage.getItem(key);
-    return value != null ? JSON.parse(value) : null;
+    try {
+      return JSON.parse(value);
+    } catch (error) {
+      return value;
+    }
   } catch (error) {
     console.error('Error getting item:', error);
     return null;
