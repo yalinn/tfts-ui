@@ -15,6 +15,8 @@ import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { getItem } from "@/utils/AsyncStorage";
+import busIcon from '../assets/busicon.png'; 
+
 
 async function postReport(type, user, location) {
   const token = await getItem("token");
