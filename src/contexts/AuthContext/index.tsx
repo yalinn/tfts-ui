@@ -6,54 +6,7 @@ import React, {
   ReactNode,
   useContext,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-const storeData = async (key: string, value: string | null) => {
-  if (!value) return;
-  try {
-    await AsyncStorage.setItem(key, value);
-  } catch (e) {
-    // saving error
-    console.log({ e });
-  }
-};
-const storeObjectData = async (key: string, value: Record<any, any> | null) => {
-  try {
-    const jsonValue = JSON.stringify(value);
-    await AsyncStorage.setItem(key, jsonValue);
-  } catch (e) {
-    // saving error
-    console.log({ e });
-  }
-};
-const getData = async (key: string) => {
-  try {
-    const value = await AsyncStorage.getItem(key);
-    if (value !== null) {
-      // value previously stored
-      /* console.log({ value }); */
-      return value;
-    }
-  } catch (e) {
-    // error reading value
-    console.log({ e });
-  }
-};
-const getObjectData = async (key: string) => {
-  try {
-    const jsonValue = await AsyncStorage.getItem(key);
-    return jsonValue != null ? JSON.parse(jsonValue) : null;
-  } catch (e) {
-    // error reading value
-    console.log({ e });
-  }
-};
-const removeItem = async (key) => {
-  try {
-    await AsyncStorage.removeItem(key);
-  } catch (error) {
-    console.error('Error removing item:', error);
-  }
-};
+
 // ** Types
 import {
   AuthValuesType,
@@ -62,6 +15,7 @@ import {
   ErrCallbackType,
   UserDataType,
 } from "./types";
+import { getItem, setItem, removeItem } from "@/utils/AsyncStorage";
 
 // ** Defaults
 const defaultProvider: AuthValuesType = {
@@ -98,14 +52,14 @@ const AuthProvider = ({ children }: Props) => {
         setUser({ ...data });
       })
       .catch(() => {
-        storeObjectData("userData", null);
+        setItem("user", null);
         setUser(null);
         setLoading(false);
       });
   };
   useEffect(() => {
     if (user) {
-      storeObjectData("userData", user);
+      setItem("user", user);
     } else {
       if (!isInitialized) {
         initAuth();
@@ -122,7 +76,7 @@ const AuthProvider = ({ children }: Props) => {
     patchUser({ username: params.username, password: params.password })
       .then(async (res) => {
         if (res.token) {
-          storeData("token", res.token).then(() => {
+          setItem("token", res.token).then(() => {
             getUser().then((data) => {
               setUser({ ...data });
             });
@@ -137,7 +91,7 @@ const AuthProvider = ({ children }: Props) => {
   };
 
   const handleLogout = () => {
-    removeItem("userData");
+    removeItem("user");
     removeItem("token");
     setUser(null);
     setIsInitialized(false);
@@ -151,7 +105,7 @@ const AuthProvider = ({ children }: Props) => {
     postUser({ username: params.username, password: params.password })
       .then(async (res) => {
         if (res.token) {
-          storeData("token", res.token).then(() => {
+          setItem("token", res.token).then(() => {
             getUser().then((data) => {
               setUser({ ...data });
             });
@@ -197,11 +151,27 @@ function patchUser({ username, password }) {
 }
 
 function getUser() {
-  return getData("token")
+  return getItem("user").then((data) => {
+    if (data) {
+      return data;
+    }
+    return getSession().then((data) => {
+      if (data) {
+        setItem("user", data);
+        return data;
+      }
+      return null;
+    });
+  });
+}
+
+function getSession() {
+  return getItem("token")
     .then((token) => {
       if (!token) {
         return null;
       }
+      console.log("fetching user data");
       return fetch("https://tfts.yalin.app/session", {
         headers: {
           "Content-Type": "application/json",
