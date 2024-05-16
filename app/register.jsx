@@ -1,6 +1,6 @@
 import { useAuth } from "@/context/AuthContext";
 import { router } from "expo-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 
@@ -9,13 +9,13 @@ const RegisterScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const { register } = useAuth();
+  const { register, user } = useAuth();
 
   useEffect(() => {
     if (user && user.userType || user && user.userType === "") {
       switch (user.userType) {
         default:
-          router.replace("/routes");
+          router.replace("/");
           break;
       }
     }

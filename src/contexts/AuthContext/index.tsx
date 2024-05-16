@@ -47,6 +47,13 @@ const getObjectData = async (key: string) => {
     console.log({ e });
   }
 };
+const removeItem = async (key) => {
+  try {
+    await AsyncStorage.removeItem(key);
+  } catch (error) {
+    console.error('Error removing item:', error);
+  }
+};
 // ** Types
 import {
   AuthValuesType,
@@ -130,9 +137,10 @@ const AuthProvider = ({ children }: Props) => {
   };
 
   const handleLogout = () => {
+    removeItem("userData");
+    removeItem("token");
     setUser(null);
     setIsInitialized(false);
-    storeObjectData("userData", null);
     destroyUser();
   };
 
@@ -191,6 +199,9 @@ function patchUser({ username, password }) {
 function getUser() {
   return getData("token")
     .then((token) => {
+      if (!token) {
+        return null;
+      }
       return fetch("https://tfts.yalin.app/session", {
         headers: {
           "Content-Type": "application/json",
