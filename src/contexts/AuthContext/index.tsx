@@ -6,47 +6,7 @@ import React, {
   ReactNode,
   useContext,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-const storeData = async (key: string, value: string | null) => {
-  if (!value) return;
-  try {
-    await AsyncStorage.setItem(key, value);
-  } catch (e) {
-    // saving error
-    console.log({ e });
-  }
-};
-const storeObjectData = async (key: string, value: Record<any, any> | null) => {
-  try {
-    const jsonValue = JSON.stringify(value);
-    await AsyncStorage.setItem(key, jsonValue);
-  } catch (e) {
-    // saving error
-    console.log({ e });
-  }
-};
-const getData = async (key: string) => {
-  try {
-    const value = await AsyncStorage.getItem(key);
-    if (value !== null) {
-      // value previously stored
-      console.log({ value });
-      return value;
-    }
-  } catch (e) {
-    // error reading value
-    console.log({ e });
-  }
-};
-const getObjectData = async (key: string) => {
-  try {
-    const jsonValue = await AsyncStorage.getItem(key);
-    return jsonValue != null ? JSON.parse(jsonValue) : null;
-  } catch (e) {
-    // error reading value
-    console.log({ e });
-  }
-};
+
 // ** Types
 import {
   AuthValuesType,
@@ -55,6 +15,7 @@ import {
   ErrCallbackType,
   UserDataType,
 } from "./types";
+import { getItem, setItem, removeItem } from "@/utils/AsyncStorage";
 
 // ** Defaults
 const defaultProvider: AuthValuesType = {
@@ -66,7 +27,7 @@ const defaultProvider: AuthValuesType = {
   login: () => Promise.resolve(),
   logout: () => Promise.resolve(),
   setIsInitialized: () => Boolean,
-  //register: () => Promise.resolve(),
+  register: () => Promise.resolve(),
 };
 
 const AuthContext = createContext(defaultProvider);
@@ -91,14 +52,14 @@ const AuthProvider = ({ children }: Props) => {
         setUser({ ...data });
       })
       .catch(() => {
-        storeObjectData("userData", null);
+        setItem("user", null);
         setUser(null);
         setLoading(false);
       });
   };
   useEffect(() => {
     if (user) {
-      storeObjectData("userData", user);
+      setItem("user", user);
     } else {
       if (!isInitialized) {
         initAuth();
@@ -112,10 +73,17 @@ const AuthProvider = ({ children }: Props) => {
     params: LoginParams,
     errorCallback?: ErrCallbackType
   ) => {
-    postUser({ username: params.username, password: params.password })
+    patchUser({ username: params.username, password: params.password })
       .then(async (res) => {
-        if (res) setUser({ ...res });
-        else throw new Error("Invalid credentials");
+        if (res.token) {
+          setItem("token", res.token).then(() => {
+            getUser().then((data) => {
+              setUser({ ...data });
+            });
+          });
+        } else {
+          throw new Error("Invalid username or password");
+        }
       })
       .catch((err) => {
         if (errorCallback) errorCallback(err);
@@ -123,32 +91,33 @@ const AuthProvider = ({ children }: Props) => {
   };
 
   const handleLogout = () => {
+    removeItem("user");
+    removeItem("token");
     setUser(null);
     setIsInitialized(false);
-    storeObjectData("userData", null);
     destroyUser();
   };
-  /* 
+
   const handleRegister = (
-    params: RegisterParams,
+    params: LoginParams,
     errorCallback?: ErrCallbackType
   ) => {
-    createUser(params)
-      .then((res) => {
-        if (res.error) {
-          if (errorCallback) errorCallback(res.error);
+    postUser({ username: params.username, password: params.password })
+      .then(async (res) => {
+        if (res.token) {
+          setItem("token", res.token).then(() => {
+            getUser().then((data) => {
+              setUser({ ...data });
+            });
+          });
         } else {
-          handleLogin(
-            { email: params.email, password: params.password },
-            errorCallback
-          );
+          throw new Error("Username already exists");
         }
       })
-      .catch((err: { [key: string]: string }) =>
-        errorCallback ? errorCallback(err) : null
-      );
-  }; 
-  */
+      .catch((err) => {
+        if (errorCallback) errorCallback(err);
+      });
+  };
 
   const values: AuthValuesType = {
     user,
@@ -159,15 +128,15 @@ const AuthProvider = ({ children }: Props) => {
     setIsInitialized,
     login: handleLogin,
     logout: handleLogout,
-    //register: handleRegister,
+    register: handleRegister,
   };
 
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;
 };
 
-function postUser({ username, password }) {
+function patchUser({ username, password }) {
   return fetch("https://tfts.yalin.app/session", {
-    method: "POST",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
@@ -182,17 +151,44 @@ function postUser({ username, password }) {
 }
 
 function getUser() {
-  return fetch("https://tfts.yalin.app/session", {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  }).then((response) => {
-    if (response.ok) {
-      return response.json();
-    } else {
-      return null;
+  return getItem("user").then((data) => {
+    if (data) {
+      return data;
     }
+    return getSession().then((data) => {
+      if (data) {
+        setItem("user", data);
+        return data;
+      }
+      return null;
+    });
   });
+}
+
+function getSession() {
+  return getItem("token")
+    .then((token) => {
+      if (!token) {
+        return null;
+      }
+      console.log("fetching user data");
+      return fetch("https://tfts.yalin.app/session", {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+      }).then((response) => {
+        if (response.ok) {
+          return response.json();
+        } else {
+          return null;
+        }
+      });
+    })
+    .catch((err) => {
+      console.log({ err });
+      return null;
+    });
 }
 
 function destroyUser() {
@@ -201,6 +197,22 @@ function destroyUser() {
     headers: {
       "Content-Type": "application/json",
     },
+  });
+}
+
+function postUser({ username, password }) {
+  return fetch("https://tfts.yalin.app/session", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username, password }),
+  }).then((response) => {
+    if (response.ok) {
+      return response.json();
+    } else {
+      return null;
+    }
   });
 }
 

@@ -1,21 +1,37 @@
-import { useAuth } from "@/contexts/AuthContext";
-import { router } from "expo-router";
+import { useAuth } from "@/context/AuthContext";
 import React, { useEffect, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
-
-const dummyUsers = [
-  { username: "User1", password: "Pass1", userType: "passenger" },
-  { username: "User2", password: "Pass2", userType: "driver" },
-  { username: "User3", password: "Pass3", userType: "admin" },
-  { username: "Sadik", password: "12345", userType: "passenger" },
-
-  //Dummy user area
-];
+import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { login, user } = useAuth();
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    if (user && user.userType || user && user.userType === "") {
+      switch (user.userType) {
+        default:
+          router.replace("/");
+          break;
+      }
+    }
+  }, [user]);
+
+  /*   async function fetchHello() {
+    const response = await fetch('/api/auth', {
+      method: "POST",
+    });
+    const data = await response.json();
+    console.log(data);
+    
+  }
+  
+  useEffect(() => {
+    fetchHello();
+  }, []); */
 
   useEffect(() => {
     if (user && user.userType) {
@@ -27,22 +43,13 @@ const LoginScreen = () => {
       console.log({ err });
       alert("Invalid username or password");
     });
-    /* dummyUsers.find(
-      (user) => user.username === username && user.password === password
-    );
-
-    if (loggedInUser) {
-      onLogin(loggedInUser.userType);
-    } else {
-      alert('Invalid username or password');
-    } */
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require("@/assets/TftsLogo.png")}
+          source={require("@/assets/tftslogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
@@ -65,6 +72,16 @@ const LoginScreen = () => {
         />
         <View style={styles.loginButtonContainer}>
           <Button title="Login" onPress={handleLogin} color="#f0c54e" />
+        </View>
+        <View>
+          <Text style={styles.orText}>Or</Text>
+          <View style={styles.registerButtonContainer}>
+            <Button
+              title="Register"
+              onPress={() => navigation.navigate("register")}
+              color="#f0c54e"
+            />
+          </View>
         </View>
       </View>
     </View>
@@ -105,8 +122,18 @@ const styles = StyleSheet.create({
   },
   loginButtonContainer: {
     width: "100%",
-    justifyContent: "space-evenly",
-    flex: 1,
+    height: 50,
+    marginTop: 100,
+  },
+  orText: {
+    color: "#FFFFFF",
+    marginBottom: 20,
+    fontSize: 16,
+    textAlign: "center",
+  },
+  registerButtonContainer: {
+    width: "100%",
+    flexGrow: 1,
   },
 });
 
