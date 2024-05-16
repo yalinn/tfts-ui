@@ -103,6 +103,10 @@ const AdminAllRoutesScreen = () => {
   const [sortAsc, setSortAsc] = useState(true);
   useEffect(() => {
     fetchRoutes().then((r) => {
+      if (r?.error) {
+        logout();
+        return;
+      }
       setRoads(r || dummyRoutes);
     });
   }, []);
