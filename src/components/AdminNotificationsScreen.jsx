@@ -8,7 +8,7 @@ import {
   Modal,
   FlatList,
 } from "react-native";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 
 import { getItem } from "@/utils/AsyncStorage";
