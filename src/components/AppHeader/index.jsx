@@ -1,5 +1,5 @@
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigation } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   View,
@@ -14,26 +14,28 @@ export default function AppHeader() {
   const { logout } = useAuth();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const navigation = useNavigation();
+  const router = useRouter();
   const openPopUp = () => {
     setIsPopUpVisible(true);
   };
-
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
 
   return (
     <View style={styles.header}>
-      <TouchableOpacity
-        onPressIn={() => navigation.goBack()}
-        style={styles.backButton}
-      >
-        <Image
-          source={require("@/assets/backicon.png")}
-          style={styles.backIcon}
-          resizeMode="contain"
-        />
-      </TouchableOpacity>
+      {router.canGoBack() && (
+        <TouchableOpacity
+          onPressIn={() => navigation.goBack()}
+          style={styles.backButton}
+        >
+          <Image
+            source={require("@/assets/backicon.png")}
+            style={styles.backIcon}
+            resizeMode="contain"
+          />
+        </TouchableOpacity>
+      )}
       <Image
         source={require("@/assets/tftslogo.png")}
         style={styles.logo}

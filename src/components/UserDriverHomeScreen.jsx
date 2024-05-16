@@ -14,8 +14,8 @@ import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import { socket } from "@/contexts/SocketContext/socket";
 import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
-import busIcon from '../assets/busicon.png'; 
-
+import busIcon from "../assets/busicon.png";
+import { useAuth } from "@/contexts/AuthContext";
 
 const UserDriverHomeScreen = () => {
   const capacity = 10;
@@ -25,6 +25,7 @@ const UserDriverHomeScreen = () => {
   const [userLocation, setUserLocation] = useState(null);
   const [region, setRegion] = useState(null);
   const { logout } = useAuth();
+  const { location } = useLocation();
   useEffect(() => {
     socket.connect();
     socket.emit("hello", { type: "driver" });
@@ -40,7 +41,7 @@ const UserDriverHomeScreen = () => {
         longitude: userLocation.longitude,
         latitudeDelta: 0.015,
         longitudeDelta: 0.015,
-      })
+      });
     });
     return () => {
       socket.off("whereUat");
@@ -264,7 +265,7 @@ const IncreaseDecreaseButton = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#333333',
+    backgroundColor: "#333333",
   },
   infoTextContainer: {
     paddingHorizontal: 20,

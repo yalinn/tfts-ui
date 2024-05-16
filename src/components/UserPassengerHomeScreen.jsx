@@ -9,13 +9,12 @@ import {
   Modal,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
-import * as Location from "expo-location"; // Updated import for expo-location
 
 import { useLocation } from "@/contexts/Location";
-import AppHeader from "./AppHeader";
 import { useAuth } from "@/contexts/AuthContext";
 import { getItem } from "@/utils/AsyncStorage";
-import busIcon from "../assets/busicon.png";
+import busIcon from "@/assets/busicon.png";
+import userIcon from "@/assets/usericon.png";
 
 async function postReport(type, user, location) {
   const token = await getItem("token");
@@ -92,84 +91,20 @@ const UserPassengerHomeScreen = () => {
     socket.connect();
     socket.emit("hello", { type: "passenger" });
     function onFooEvent(value) {
-      //console.log({ fooEvents });
       setFooEvents((fooEvents) => [
         ...fooEvents.filter((event) => event.driverId !== value.driverId),
         value,
       ]);
     }
     const inr = setInterval(() => {
-      //console.log("emitting");
       socket.emit("whereUat");
     }, 1000);
     socket.on("hereIam", onFooEvent);
-    //console.log(fooEvents);
-
     return () => {
       socket.off("hereIam", onFooEvent);
       clearInterval(inr);
     };
   }, [fooEvents]);
-
-  const requestLocationPermission = async () => {
-    if (Platform.OS === "android") {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          {
-            title: "Geolocation Permission",
-            message: "Can we access your location?",
-            buttonNeutral: "Ask Me Later",
-            buttonNegative: "Cancel",
-            buttonPositive: "OK",
-          }
-        );
-        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          console.log("You can use Geolocation");
-          return true;
-        } else {
-          console.log("You cannot use Geolocation");
-          return false;
-        }
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-    return true; // Non Android
-  };
-  const getUserCurrentLocation = async () => {
-    /* const permissionGranted = await requestLocationPermission();
-    if (permissionGranted) { */
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status === "granted") {
-        const location = await Location.getCurrentPositionAsync({
-          enableHighAccuracy: true,
-        });
-        console.log({ location });
-        const { latitude, longitude } = location.coords;
-        setUserLocation({ latitude, longitude });
-        setRegion({
-          latitude,
-          longitude,
-          latitudeDelta: 0.015,
-          longitudeDelta: 0.015,
-        });
-      } else {
-        console.error("Permission to access location was denied");
-        // Handle denial of location permission here
-      }
-    } catch (error) {
-      console.error("Error fetching location: ", error);
-      // Handle other location-related errors here
-      //await requestLocationPermission();
-    }
-    //}
-  };
-  useEffect(() => {
-    getUserCurrentLocation();
-  }, []);
 
   return (
     <View style={styles.container}>
@@ -207,7 +142,7 @@ const UserPassengerHomeScreen = () => {
               coordinate={foo.location}
               title={"Driver: " + foo.driverId}
               description="Here you are"
-              image={busIcon}
+              image={userIcon}
             />
           ))}
       </MapView>
