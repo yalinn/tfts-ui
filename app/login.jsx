@@ -1,7 +1,8 @@
 import { useAuth } from "@/context/AuthContext";
 import React, { useEffect, useState } from "react";
 import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
+import { router } from "expo-router";
 
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
@@ -10,23 +11,27 @@ const LoginScreen = () => {
   const navigation = useNavigation();
 
   useEffect(() => {
-    if (user && user.userType) {
+    if (user && user.userType || user && user.userType === "") {
       switch (user.userType) {
-        case 'Admin':
-          navigation.navigate('Admin');
-          break;
-        case 'Driver':
-          navigation.navigate('Driver');
-          break;
-        case 'Passenger':
-          navigation.navigate('Passenger');
-          break;
         default:
+          router.replace("/routes");
           break;
       }
     }
-  }, [user, navigation]);
+  }, [user]);
 
+  /*   async function fetchHello() {
+    const response = await fetch('/api/auth', {
+      method: "POST",
+    });
+    const data = await response.json();
+    console.log(data);
+    
+  }
+  
+  useEffect(() => {
+    fetchHello();
+  }, []); */
 
   useEffect(() => {
     if (user && user.userType) {
@@ -38,7 +43,6 @@ const LoginScreen = () => {
       console.log({ err });
       alert("Invalid username or password");
     });
-  
   };
 
   return (
@@ -67,15 +71,17 @@ const LoginScreen = () => {
           secureTextEntry
         />
         <View style={styles.loginButtonContainer}>
-        <Button title="Login" onPress={handleLogin} color="#f0c54e" />
+          <Button title="Login" onPress={handleLogin} color="#f0c54e" />
         </View>
         <View>
-        <Text style={styles.orText} >
-          Or
-        </Text>
-        <View style={styles.registerButtonContainer}>
-        <Button title="Register" onPress={() => navigation.navigate('Register')} color="#f0c54e" />
-        </View>
+          <Text style={styles.orText}>Or</Text>
+          <View style={styles.registerButtonContainer}>
+            <Button
+              title="Register"
+              onPress={() => navigation.navigate("register")}
+              color="#f0c54e"
+            />
+          </View>
         </View>
       </View>
     </View>

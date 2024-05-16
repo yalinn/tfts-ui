@@ -26,10 +26,15 @@
         "foregroundImage": "./src/assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.sengdude.tfts"
+      "package": "com.sengdude.tfts",
+      "bundler": "metro",
+      "output": "server"
     },
     "web": {
-      "favicon": "./src/assets/favicon.png"
+      "favicon": "./src/assets/favicon.png",
+      "name": "TFTS",
+      "bundler": "metro",
+      "output": "server"
     },
     "extra": {
       "router": {
@@ -41,7 +46,27 @@
     },
     "owner": "sengdude",
     "plugins": [
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      "expo-router",
+      [
+        "expo-router",
+        {
+          "origin": "https://ppnel.com"
+        }
+      ]
+    ],
+    "packagerOpts": {
+      "config": "metro.config.js",
+      "sourceExts": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx",
+        "json",
+        "wasm",
+        "svg",
+        "vue"
+      ]
+    }
   }
 }

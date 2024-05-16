@@ -11,6 +11,16 @@ const RegisterScreen = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const { register } = useAuth();
 
+  useEffect(() => {
+    if (user && user.userType || user && user.userType === "") {
+      switch (user.userType) {
+        default:
+          router.replace("/routes");
+          break;
+      }
+    }
+  }, [user]);
+  
   const handleRegister = () => {
     if (password !== confirmPassword) {
       alert("Passwords do not match");
