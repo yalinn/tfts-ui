@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+
+import { getItem } from "@/utils/AsyncStorage";
 
 const dummyRoutes = [
   {
@@ -78,7 +79,7 @@ const dummyRoutes = [
 ];
 
 async function fetchRoutes() {
-  const token = await AsyncStorage.getItem("token");
+  const token = await getItem("token");
   try {
     return await fetch("https://tfts.yalin.app/roads", {
       headers: {
