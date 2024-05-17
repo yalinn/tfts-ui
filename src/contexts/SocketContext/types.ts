@@ -1,10 +1,14 @@
+import { Socket } from "socket.io-client";
+
 export type ErrCallbackType = (err: { [key: string]: string }) => void;
 
 export type SocketCtxValuesType = {
+  socket: Socket | null;
   loading: boolean;
-  setLoading: (value: boolean) => void;
   isInitialized: boolean;
-  setIsInitialized: (value: boolean) => void;
   isConnected: boolean;
-  busList: any[];
+  namespace: string | null;
+  room: string | null;
+  setNamespace: (value: string) => void;
+  setRoom: (value: string) => void;
 };

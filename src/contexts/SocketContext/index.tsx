@@ -6,20 +6,21 @@ import {
   ReactNode,
   useContext,
 } from "react";
-import { socket } from "./socket";
-
 // ** Types
 import { SocketCtxValuesType } from "./types";
-import { useAuth } from "../AuthContext";
-
+import { Socket, io } from "socket.io-client";
+import { getItem } from "@/utils/AsyncStorage";
+import { SOCKET_URL } from "@/utils/constants";
 // ** Defaults
 const defaultProvider: SocketCtxValuesType = {
-  isInitialized: false,
-  setIsInitialized: () => null,
+  socket: null,
   loading: true,
-  setLoading: () => null,
+  isInitialized: false,
   isConnected: false,
-  busList: [],
+  namespace: null,
+  room: null,
+  setNamespace: () => {},
+  setRoom: () => {},
 };
 
 const SocketContext = createContext(defaultProvider);
@@ -30,55 +31,82 @@ type Props = {
 
 const SocketProvider = ({ children }: Props) => {
   // ** States
+  const [socket, setSocket] = useState<Socket | null>(defaultProvider.socket);
   const [loading, setLoading] = useState<boolean>(defaultProvider.loading);
   const [isInitialized, setIsInitialized] = useState<boolean>(
     defaultProvider.isInitialized
   );
-  const [isConnected, setIsConnected] = useState(socket.connected);
-  const [busList, setBusList] = useState([]);
-  const { user } = useAuth();
+  const [isConnected, setIsConnected] = useState(socket?.connected || false);
+  const [namespace, setNamespace] = useState<string | null>(null);
+  const [room, setRoom] = useState<string | null>(null);
 
-  function onBusMessage(message) {
-    setBusList((busList) => [
-      ...busList.filter((event) => event.driverId !== message.driverId),
-      message,
-    ]);
+  async function initSocket() {
+    setIsInitialized(true);
+    setLoading(true);
+    getItem("token").then((token) => {
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+      setSocket(
+        io(SOCKET_URL, {
+          auth: { token },
+          autoConnect: false,
+        })
+      );
+      setIsInitialized(true);
+      setLoading(false);
+    });
   }
+  useEffect(() => {
+    if (!socket) {
+      if (!isInitialized) {
+        initSocket();
+      } else {
+        setLoading(false);
+      }
+    }
+  }, []);
+  useEffect(() => {
+    if (socket) {
+      socket.connect();
+      socket.on("connect", onConnect);
+      socket.on("disconnect", onDisconnect);
+    }
+    return () => {
+      socket?.disconnect();
+      console.log(">> socket disconnected");
+    };
+  }, [socket]);
+  useEffect(() => {
+    console.log({ isConnected });
+  }, [isConnected]);
+
   function onConnect() {
-    console.log("socket connected");
+    console.log("- socket connected");
     setIsConnected(true);
   }
 
-  function onDisconnect() {
-    console.log("socket disconnected");
+  function onDisconnect(err: any) {
+    console.log({ err });
     setIsConnected(false);
+    setSocket(null);
+    console.log("- socket disconnected");
   }
+
   useEffect(() => {
-    socket.connect();
-    socket.emit("hello", { type: user.userType || "user" });
-
-    socket.on("hereIam", onBusMessage);
-    socket.on("connect", onConnect);
-    socket.on("disconnect", onDisconnect);
-    /* const inr = setInterval(() => {
-      socket.emit("whereUat");
-    }, 1000); */
-
-    return () => {
-      socket.off("connect");
-      socket.off("disconnect");
-      socket.off("hereIam");
-      /* clearInterval(inr); */
-    };
-  }, []);
+    socket?.emit("join", { room });
+  }, [room]);
 
   const values = {
+    socket,
     loading,
-    setLoading,
     isInitialized,
-    setIsInitialized,
     isConnected,
-    busList,
+    namespace,
+    room,
+    setNamespace,
+    setRoom,
   };
 
   return (
