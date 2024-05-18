@@ -18,7 +18,7 @@ import busIcon from "../assets/busicon.png";
 
 const UserDriverHomeScreen = () => {
   const capacity = 10;
-  const [userCount, setUserCount] = useState(0);
+  const [userCount, setUserCount] = useState(0); // User countu socketten al gostert
   const [isRouteStarted, setIsRouteStarted] = useState(false);
   const [isCarFull, setIsCarFull] = useState(false);
   const [region, setRegion] = useState(null);
@@ -73,27 +73,6 @@ const UserDriverHomeScreen = () => {
     //}
   };
 
-  const handleIncrease = () => {
-    if (!isCarFull) {
-      if (userCount < capacity) {
-        setUserCount(userCount + 1);
-      } else {
-        setIsCarFull(true);
-      }
-    } else {
-      setIsCarFull(false);
-    }
-  };
-
-  const handleDecrease = () => {
-    if (userCount > 0) {
-      setUserCount(userCount - 1);
-      if (isCarFull) {
-        setIsCarFull(false);
-      }
-    }
-  };
-
   const toggleRoute = () => {
     setIsRouteStarted((prev) => !prev);
     if (!isRouteStarted) {
@@ -110,28 +89,25 @@ const UserDriverHomeScreen = () => {
   const closePopUp = () => {
     setIsPopUpVisible(false);
   };
+  const [isNotificationModalVisible, setIsNotificationModalVisible] =
+    useState(false);
+  const [selectedNotificationType, setSelectedNotificationType] =
+    useState(null);
 
-  const renderIncreaseDecreaseButton = () => {
-    if (isCarFull) {
-      return (
-        <TouchableOpacity
-          style={[styles.button, styles.carFullButton]}
-          onPressIn={() => setIsCarFull(false)}
-        >
-          <Text style={styles.buttonText}>Car is Full</Text>
-        </TouchableOpacity>
-      );
+  const handleSelectNotificationType = (type) => {
+    setSelectedNotificationType(type);
+  };
+  const handleSendNotification = () => {
+    // Send the notification here
+    console.log(`Sending ${selectedNotificationType} notification`);
+    try {
+      postReport(selectedNotificationType, user, location);
+    } catch (error) {
+      console.error("Error sending notification: ", error);
     }
-    return (
-      <View style={styles.controlButtonsContainer}>
-        <TouchableOpacity style={[styles.button]} onPressIn={handleIncrease}>
-          <Text style={styles.buttonText}>Increase +</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[styles.button]} onPressIn={handleDecrease}>
-          <Text style={styles.buttonText}>Decrease -</Text>
-        </TouchableOpacity>
-      </View>
-    );
+    setSelectedNotificationType(null);
+    setIsNotificationModalVisible(false);
+    setIsPopUpVisible(false);
   };
 
   useEffect(() => {
@@ -150,7 +126,7 @@ const UserDriverHomeScreen = () => {
           Plate: 06 C 2000
         </Text>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Your vehicle is here
+          Rota: Batikent
         </Text>
       </View>
       <MapView
@@ -186,52 +162,61 @@ const UserDriverHomeScreen = () => {
           </Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.infoContainer}>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          {" "}
-          Capacity: {capacity}
-        </Text>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Left: {capacity - userCount}{" "}
-        </Text>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={isNotificationModalVisible}
+        onRequestClose={() => setIsNotificationModalVisible(false)}
+      >
+        <View style={styles.notificationModalCenteredView}>
+          <View style={styles.notificationModalView}>
+            <TouchableOpacity
+              onPressIn={() => setIsNotificationModalVisible(false)}
+            >
+              <Text style={styles.closeText}>X</Text>
+            </TouchableOpacity>
+            {["Kaza", "Yolda Kalma", "Araç Gelmedi", "Ayakta Kalma"].map(
+              (type) => (
+                <TouchableOpacity
+                  key={type}
+                  onPressIn={() => handleSelectNotificationType(type)}
+                  style={
+                    selectedNotificationType === type
+                      ? { backgroundColor: "#3333330f" }
+                      : {}
+                  }
+                >
+                  <Text style={styles.optionText}>{type}</Text>
+                </TouchableOpacity>
+              )
+            )}
+            <TouchableOpacity
+              onPressIn={handleSendNotification}
+              disabled={!selectedNotificationType}
+            >
+              <Text style={styles.sendText}>Send Notification</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      <View style={styles.button2Container}>
+        <TouchableOpacity
+          style={[
+            styles.button2,
+            { backgroundColor: "#f0c54e", width: 300, marginBottom: 5 },
+          ]}
+          onPressIn={() => setIsNotificationModalVisible((prev) => !prev)}
+        >
+          <Text style={[styles.button2Text, { fontSize: 20 }]}>
+            Emergency Problem?
+          </Text>
+        </TouchableOpacity>
       </View>
-      <IncreaseDecreaseButton
-        isCarFull={isCarFull}
-        setIsCarFull={setIsCarFull}
-        handleDecrease={handleDecrease}
-        handleIncrease={handleIncrease}
-      />
+      
     </View>
   );
 };
 
-const IncreaseDecreaseButton = ({
-  isCarFull,
-  setIsCarFull,
-  handleDecrease,
-  handleIncrease,
-}) => {
-  if (isCarFull) {
-    return (
-      <TouchableOpacity
-        style={[styles.button, styles.carFullButton]}
-        onPress={() => setIsCarFull(false)}
-      >
-        <Text style={styles.buttonText}>Car is Full</Text>
-      </TouchableOpacity>
-    );
-  }
-  return (
-    <View style={styles.controlButtonsContainer}>
-      <TouchableOpacity style={[styles.button]} onPress={handleIncrease}>
-        <Text style={styles.buttonText}>Increase +</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={[styles.button]} onPress={handleDecrease}>
-        <Text style={styles.buttonText}>Decrease -</Text>
-      </TouchableOpacity>
-    </View>
-  );
-};
 
 const styles = StyleSheet.create({
   container: {
@@ -246,15 +231,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "#333333",
   },
-  infoContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    paddingTop: 10,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#333333",
-  },
+  
   infoText: {
     color: "#FFFFFF",
     fontSize: 20,
@@ -268,11 +245,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingTop: 20,
   },
-  controlButtonsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginBottom: 20,
-  },
   button: {
     backgroundColor: "#f0c54e",
     width: 170,
@@ -285,16 +257,76 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
   },
-  carFullButton: {
-    width: 300,
-    marginVertical: 10,
-    alignSelf: "center",
+  centeredView: {
+    flex: 1,
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
+    marginTop: 30,
+    marginRight: 20,
   },
-  carFullButtonText: {
+  modalView: {
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  closeText: {
+    alignSelf: "flex-end",
+    fontSize: 18,
+  },
+  sendText: {
+    paddingVertical: 8,
+    fontSize: 16,
+    backgroundColor: "#32a852",
+  },
+  optionText: {
+    paddingVertical: 8,
+    fontSize: 16,
+  },
+  button2Container: {
+    alignItems: "center",
+    paddingTop: 5,
+    paddingBottom: 5,
+  },
+  button2: {
+    backgroundColor: "#f0c54e",
+    width: 170,
+    alignItems: "center",
+    padding: 10,
+    borderRadius: 8,
+  },
+  button2Text: {
     color: "#333333",
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: "bold",
   },
+  notificationModalCenteredView: {
+    position: "absolute",
+    bottom: 100,
+    right: 20,
+    alignItems: "flex-end",
+  },
+  notificationModalView: {
+    backgroundColor: "#f0c54e",
+    borderRadius: 5,
+    padding: 10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+
 });
 
 export default UserDriverHomeScreen;

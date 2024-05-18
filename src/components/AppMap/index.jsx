@@ -1,6 +1,6 @@
 import { useLocation } from "@/contexts/Location";
 import { useSocket } from "@/contexts/SocketContext";
-import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE, Marker,Circle } from "react-native-maps";
 import { StyleSheet } from "react-native";
 import { useEffect, useState } from "react";
 import busIcon from "@/assets/busicon.png";
@@ -32,7 +32,27 @@ export default function AppMap() {
       });
     }
   }, [user, location]);
-  const [region, setRegion] = useState(null);
+  
+  const [region, setRegion] = useState({
+    latitude: 39.92113,
+    longitude: 32.85399,
+    latitudeDelta: 0.01, 
+    longitudeDelta: 0.01, 
+  });
+
+  // Region Updater
+  useEffect(() => {
+    if (location) {
+      console.log('Accuracy:', location.accuracy);
+      setRegion({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      });
+    }
+  }, [location]);
+
   return (
     <MapView
       provider={PROVIDER_GOOGLE}
@@ -46,14 +66,26 @@ export default function AppMap() {
       region={region} // Set the region to focus on user's location
     >
       {location && (
+        <>
         <Marker
           coordinate={{
             latitude: location.latitude,
             longitude: location.longitude,
           }}
           title="Your Location"
-          description="Here you are"
+          // description="Here you are"
         />
+        <Circle
+            center={{
+              latitude: location.latitude,
+              longitude: location.longitude,
+            }}
+            radius={typeof location.accuracy === 'number' ? location.accuracy * 1 : 1000}
+            strokeColor="#0091ff" 
+            fillColor="rgba(0, 255, 255, 0.15)" 
+          />
+        </>
+        
       )}
       {busList
         .filter((bus) => bus.location)

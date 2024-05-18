@@ -81,7 +81,7 @@ const LocationProvider = ({ children }: Props) => {
           accuracy: Location.Accuracy.High,
         });
         const { latitude, longitude } = location.coords;
-        setLocation({ latitude, longitude });
+        setLocation({ latitude, longitude, accuracy: location.coords.accuracy});
       } else {
         console.error("Permission to access location was denied");
         // Handle denial of location permission here
