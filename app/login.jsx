@@ -1,12 +1,18 @@
 import { useAuth } from "@/contexts/AuthContext";
 import React, { useEffect, useState } from "react";
-import { View, TextInput, Button, StyleSheet, Image, Text } from "react-native";
+import { View, TextInput, Button, StyleSheet, Image, Text,Switch } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { router } from "expo-router";
 
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberPassword, setRememberPassword] = useState(false);
+  const [rememberUsername, setRememberUsername] = useState(false);
+  const handleValueChange = (newValue) => {
+    setRememberUsername(newValue);
+    setRememberPassword(newValue);
+  };
   const { login, user } = useAuth();
   const navigation = useNavigation();
 
@@ -70,6 +76,14 @@ const LoginScreen = () => {
           onChangeText={(text) => setPassword(text)}
           secureTextEntry
         />
+        <View style={styles.switchContainer}>
+          <Switch
+            value={rememberUsername && rememberPassword}
+            onValueChange={handleValueChange}
+            style={styles.switch}
+          />
+          <Text style={styles.label}>Remember Me</Text>
+        </View>
         <View style={styles.loginButtonContainer}>
           <Button title="Login" onPress={handleLogin} color="#f0c54e" />
         </View>
@@ -134,6 +148,17 @@ const styles = StyleSheet.create({
   registerButtonContainer: {
     width: "100%",
     flexGrow: 1,
+  },
+  switchContainer: {
+    flexDirection: "row",
+    marginBottom: 20,
+    alignItems: "center",
+  },
+  switch: {
+    marginRight: 8,
+  },
+  label: {
+    color: "#FFFFFF",
   },
 });
 
