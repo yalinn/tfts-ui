@@ -8,8 +8,9 @@ import {
   FlatList,
 } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
+import { getItem } from "@/utils/AsyncStorage";
 
-const App = () => {
+export default function Page() {
   const { logout } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [sortType, setSortType] = useState("");
@@ -144,11 +145,8 @@ const App = () => {
       </View>
     </Fragment>
   );
-};
+}
 
-export default App;
-
-import { getItem } from "@/utils/AsyncStorage";
 export async function fetchNotifications() {
   const token = await getItem("token");
   try {
@@ -165,68 +163,6 @@ export async function fetchNotifications() {
     return dummyNotifications;
   }
 }
-export const dummyNotifications = [
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
-    type: "type 1",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "balgat",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
-    type: "type 2",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "kizilay",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
-    type: "type 2",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "batikent",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
-    type: "type 1",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "batikent",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
-    type: "type 3",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "balgat",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
-  },
-];
 
 const styles = StyleSheet.create({
   container: {
@@ -304,3 +240,66 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
+
+export const dummyNotifications = [
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
+    type: "type 1",
+    created_at: "2024-04-29T20:52:47Z",
+    plate: "06 C 123",
+    route: "balgat",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
+    type: "type 2",
+    created_at: "2024-04-29T20:52:47Z",
+    plate: "06 C 123",
+    route: "kizilay",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
+    type: "type 2",
+    created_at: "2024-04-29T20:52:47Z",
+    plate: "06 C 123",
+    route: "batikent",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
+    type: "type 1",
+    created_at: "2024-04-29T20:52:47Z",
+    plate: "06 C 123",
+    route: "batikent",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
+  },
+  {
+    id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
+    type: "type 3",
+    created_at: "2024-04-29T20:52:47Z",
+    plate: "06 C 123",
+    route: "balgat",
+    location: {
+      latitude: 39.92113,
+      longitude: 32.85399,
+    },
+    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
+  },
+];
