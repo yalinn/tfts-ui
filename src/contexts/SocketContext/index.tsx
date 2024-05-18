@@ -94,9 +94,11 @@ const SocketProvider = ({ children }: Props) => {
     console.log("- socket disconnected");
   }
 
-  useEffect(() => {
+  function joinRoom(room: string) {
+    socket?.emit("leave", { room });
     socket?.emit("join", { room });
-  }, [room]);
+    setRoom(room);
+  }
 
   const values = {
     socket,
@@ -106,7 +108,7 @@ const SocketProvider = ({ children }: Props) => {
     namespace,
     room,
     setNamespace,
-    setRoom,
+    setRoom: joinRoom,
   };
 
   return (
