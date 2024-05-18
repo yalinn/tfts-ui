@@ -2,13 +2,36 @@ import { useLocation } from "@/contexts/Location";
 import { useSocket } from "@/contexts/SocketContext";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import { StyleSheet } from "react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import busIcon from "@/assets/busicon.png";
 import userIcon from "@/assets/usericon.png";
+import { socket } from "@/contexts/SocketContext/socket";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function AppMap() {
   const { location } = useLocation();
-  const { busList } = useSocket();
+  const { user } = useAuth();
+  const [busList, setBusList] = useState([]);
+  function onBusMessage(message) {
+    setBusList((busList) => [
+      ...busList.filter((event) => event.driverId !== message.driverId),
+      message,
+    ]);
+  }
+  useEffect(() => {
+    socket.on("bus_location", onBusMessage);
+    return () => {
+      socket.off("bus_location");
+    };
+  }, []);
+  useEffect(() => {
+    if (user?.userType === "driver" && location) {
+      socket.emit("location", {
+        routeId: `1`,
+        location,
+      });
+    }
+  }, [user, location]);
   const [region, setRegion] = useState(null);
   return (
     <MapView

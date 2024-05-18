@@ -3,7 +3,7 @@ const config = {
     PUBLIC_URL: "https://www.ppnel.com",
     PORT: process.env.EXPO_PUBLIC_PORT || 3000,
     API_URI: "https://tfts.yalin.app",
-    SOCKET_URI: "wss://srv.yalin.app/",
+    SOCKET_URI: "wss://srv.yalin.app",
     API_PORT: process.env.EXPO_PUBLIC_API_PORT || 5000,
     WS_PORT: process.env.EXPO_PUBLIC_SOCKET_PORT || 3500,
     LAN_IP: process.env.EXPO_PUBLIC_LAN_IP || null,

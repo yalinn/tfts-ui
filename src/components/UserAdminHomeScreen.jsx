@@ -154,6 +154,9 @@ const UserAdminHomeScreen = () => {
   useEffect(() => {
     socket.connect();
     socket.emit("hello", { type: "passenger" });
+    socket.on("hello", () => {
+      console.log("hello");
+    });
     function onFooEvent(value) {
       console.log({ fooEvents });
       setFooEvents((fooEvents) => [
@@ -175,7 +178,6 @@ const UserAdminHomeScreen = () => {
   }, [fooEvents]);
 
   const handlePress = (e) => {
-    console.log(markerCoordinates);
     setMarkerCoordinates(null);
     if (markerCoordinates) {
       setMarkerCoordinates(null);
@@ -194,7 +196,6 @@ const UserAdminHomeScreen = () => {
         const location = await Location.getCurrentPositionAsync({
           enableHighAccuracy: true,
         });
-        console.log({ location });
         const { latitude, longitude } = location.coords;
         setUserLocation({ latitude, longitude });
         setRegion({

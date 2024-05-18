@@ -15,75 +15,33 @@ import { socket } from "@/contexts/SocketContext/socket";
 import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 import busIcon from "../assets/busicon.png";
-import { useAuth } from "@/contexts/AuthContext";
 
 const UserDriverHomeScreen = () => {
   const capacity = 10;
   const [userCount, setUserCount] = useState(0);
   const [isRouteStarted, setIsRouteStarted] = useState(false);
   const [isCarFull, setIsCarFull] = useState(false);
-  const [userLocation, setUserLocation] = useState(null);
   const [region, setRegion] = useState(null);
-  const { logout } = useAuth();
-  const { location } = useLocation();
+  const { location, setLocation } = useLocation();
+
   useEffect(() => {
-    console.log({ location });
-  }, [location]);
-  useEffect(() => {
-    socket.connect();
-    socket.emit("hello", { type: "driver" });
-    const inr = setInterval(() => {
-      socket.emit("hereIam", {
-        driverId: socket.id,
-        location: location,
-      });
-    }, 1000);
-    /* socket.on("whereUat", (data) => {
-      console.log({ data });
+    socket.on("whereUat", (data) => {
       socket.emit("hereIam", {
         ...data,
         driverId: socket.id,
         location: location,
       });
       setRegion({
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
+        latitude: location?.latitude,
+        longitude: location?.longitude,
         latitudeDelta: 0.015,
         longitudeDelta: 0.015,
       });
-    }); */
+    });
     return () => {
       socket.off("whereUat");
-      clearInterval(inr);
     };
-  }, [userLocation]);
-  const requestLocationPermission = async () => {
-    if (Platform.OS === "android") {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          {
-            title: "Geolocation Permission",
-            message: "Can we access your location?",
-            buttonNeutral: "Ask Me Later",
-            buttonNegative: "Cancel",
-            buttonPositive: "OK",
-          }
-        );
-        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          console.log("You can use Geolocation");
-          return true;
-        } else {
-          console.log("You cannot use Geolocation");
-          return false;
-        }
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-    return true; // Non Android
-  };
+  }, [location]);
 
   const getUserCurrentLocation = async () => {
     /* const permissionGranted = await requestLocationPermission();
@@ -96,7 +54,7 @@ const UserDriverHomeScreen = () => {
         });
         //console.log({ location });
         const { latitude, longitude } = location.coords;
-        setUserLocation({ latitude, longitude });
+        setLocation({ latitude, longitude });
         setRegion({
           latitude,
           longitude,
@@ -178,7 +136,10 @@ const UserDriverHomeScreen = () => {
 
   useEffect(() => {
     if (isRouteStarted) {
-      getUserCurrentLocation();
+      socket.emit("start_route", {
+        routeId: "1",
+        location: getUserCurrentLocation(),
+      });
     }
   }, [isRouteStarted]);
 

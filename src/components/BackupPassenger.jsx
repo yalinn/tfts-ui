@@ -99,7 +99,6 @@ const UserPassengerHomeScreen = () => {
         const location = await Location.getCurrentPositionAsync({
           enableHighAccuracy: true,
         });
-        console.log({ location });
         const { latitude, longitude } = location.coords;
         setUserLocation({ latitude, longitude });
         setRegion({
