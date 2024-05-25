@@ -28,6 +28,9 @@ export default function AppMap() {
   useEffect(() => {
     if (!!socket) {
       socket.on("bus_location", onBusMessage);
+      socket.on("join_route", (data) => {
+        console.log("Joining route", data);
+      });
     }
     return () => {
       if (!!socket) socket.off("bus_location");
