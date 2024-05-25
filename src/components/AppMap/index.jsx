@@ -123,12 +123,12 @@ export default function AppMap() {
       )}
       {busList
         .filter((bus) => bus.location)
-        .map((bus) => (
+        .map((bus, i) => (
           <Marker
-            key={bus.driverId}
+            key={`bus ${i}`}
             coordinate={bus.location}
-            title={"Driver: " + bus.driverId}
-            description={bus.driverId}
+            title={"Driver: " + bus.driver}
+            description={bus.driver}
             image={busIcon}
           />
         ))}

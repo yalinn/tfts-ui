@@ -91,7 +91,6 @@ const SocketProvider = ({ children }: Props) => {
   function onDisconnect(err: any) {
     console.log({ err });
     setIsConnected(false);
-    setSocket(null);
     console.log("- socket disconnected");
   }
 
