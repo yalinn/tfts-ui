@@ -35,14 +35,14 @@ export default function AppMap() {
     return () => {
       if (!!socket) socket.off("bus_location");
     };
-  }, []);
+  }, [socket]);
   useEffect(() => {
     console.log({ location });
     let driverInterval;
     if (!!socket && user?.userType === "driver" && location) {
       driverInterval = setInterval(() => {
         console.log("Emitting location");
-        socket.emit("location", {
+        socket?.emit("location", {
           routeId: `1`,
           location,
         });

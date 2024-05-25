@@ -61,9 +61,9 @@ const UserPassengerHomeScreen = () => {
 
   useEffect(() => {
     if (isRegistered) {
-      socket.emit("join_route", { room: "1" });
+      socket?.emit("join_route", { routeId: "1" });
     } else {
-      socket.emit("leave", { room: "1" });
+      socket?.emit("leave_route", { routeId: "1" });
     }
   }, [isRegistered]);
 
