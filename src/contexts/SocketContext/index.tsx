@@ -11,6 +11,7 @@ import { SocketCtxValuesType } from "./types";
 import { Socket, io } from "socket.io-client";
 import { getItem } from "@/utils/AsyncStorage";
 import { SOCKET_URL } from "@/utils/constants";
+
 // ** Defaults
 const defaultProvider: SocketCtxValuesType = {
   socket: null,

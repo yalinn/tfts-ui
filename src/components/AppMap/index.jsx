@@ -1,17 +1,23 @@
 import { useLocation } from "@/contexts/Location";
 import { useSocket } from "@/contexts/SocketContext";
-import MapView, { PROVIDER_GOOGLE, Marker,Circle } from "react-native-maps";
+import MapView, { PROVIDER_GOOGLE, Marker, Circle } from "react-native-maps";
 import { StyleSheet } from "react-native";
 import { useEffect, useState } from "react";
 import busIcon from "@/assets/busicon.png";
 import userIcon from "@/assets/usericon.png";
-import { socket } from "@/contexts/SocketContext/socket";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function AppMap() {
   const { location } = useLocation();
   const { user } = useAuth();
   const [busList, setBusList] = useState([]);
+  const { socket } = useSocket();
+  const [region, setRegion] = useState({
+    latitude: 39.92113,
+    longitude: 32.85399,
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
+  });
   function onBusMessage(message) {
     setBusList((busList) => [
       ...busList.filter((event) => event.driverId !== message.driverId),
@@ -19,31 +25,36 @@ export default function AppMap() {
     ]);
   }
   useEffect(() => {
-    socket.on("bus_location", onBusMessage);
+    if (!!socket) {
+      socket.on("bus_location", onBusMessage);
+    }
     return () => {
-      socket.off("bus_location");
+      if (!!socket) socket.off("bus_location");
     };
   }, []);
   useEffect(() => {
-    if (user?.userType === "driver" && location) {
-      socket.emit("location", {
-        routeId: `1`,
-        location,
-      });
+    console.log({ location });
+    let driverInterval;
+    if (!!socket && user?.userType === "driver" && location) {
+      driverInterval = setInterval(() => {
+        socket.emit("location", {
+          routeId: `1`,
+          location,
+        });
+      }, 5000);
     }
+    return () => {
+      if (driverInterval) {
+        console.log("Clearing driver interval");
+        clearInterval(driverInterval);
+      }
+    };
   }, [user, location]);
-  
-  const [region, setRegion] = useState({
-    latitude: 39.92113,
-    longitude: 32.85399,
-    latitudeDelta: 0.01, 
-    longitudeDelta: 0.01, 
-  });
 
   // Region Updater
   useEffect(() => {
     if (location) {
-      console.log('Accuracy:', location.accuracy);
+      console.log("Accuracy:", location.accuracy);
       setRegion({
         latitude: location.latitude,
         longitude: location.longitude,
@@ -52,6 +63,21 @@ export default function AppMap() {
       });
     }
   }, [location]);
+
+  if (!socket) {
+    return (
+      <MapView
+        provider={PROVIDER_GOOGLE}
+        style={styles.map}
+        initialRegion={{
+          latitude: location?.latitude || 39.92113,
+          longitude: location?.longitude || 32.85399,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        }}
+      />
+    );
+  }
 
   return (
     <MapView
@@ -67,25 +93,28 @@ export default function AppMap() {
     >
       {location && (
         <>
-        <Marker
-          coordinate={{
-            latitude: location.latitude,
-            longitude: location.longitude,
-          }}
-          title="Your Location"
-          // description="Here you are"
-        />
-        <Circle
+          <Marker
+            coordinate={{
+              latitude: location.latitude,
+              longitude: location.longitude,
+            }}
+            title="Your Location"
+            // description="Here you are"
+          />
+          <Circle
             center={{
               latitude: location.latitude,
               longitude: location.longitude,
             }}
-            radius={typeof location.accuracy === 'number' ? location.accuracy * 1 : 1000}
-            strokeColor="#0091ff" 
-            fillColor="rgba(0, 255, 255, 0.15)" 
+            radius={
+              typeof location.accuracy === "number"
+                ? location.accuracy * 1
+                : 1000
+            }
+            strokeColor="#0091ff"
+            fillColor="rgba(0, 255, 255, 0.15)"
           />
         </>
-        
       )}
       {busList
         .filter((bus) => bus.location)

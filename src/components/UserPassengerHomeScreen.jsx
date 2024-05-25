@@ -1,4 +1,3 @@
-import { socket } from "@/contexts/SocketContext/socket";
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -16,6 +15,7 @@ import { getItem } from "@/utils/AsyncStorage";
 import busIcon from "@/assets/busicon.png";
 import userIcon from "@/assets/usericon.png";
 import AppMap from "./AppMap";
+import { useSocket } from "@/contexts/SocketContext";
 
 async function postReport(type, user, location) {
   const token = await getItem("token");
@@ -51,6 +51,7 @@ const UserPassengerHomeScreen = () => {
   const [userCount, setUserCount] = useState(7);
   const { logout, user } = useAuth();
   const { location } = useLocation();
+  const { socket } = useSocket();
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [isNotificationModalVisible, setIsNotificationModalVisible] =
@@ -94,7 +95,7 @@ const UserPassengerHomeScreen = () => {
         </Text>
       </View>
       <AppMap />
-      
+
       <Modal
         animationType="fade"
         transparent={true}

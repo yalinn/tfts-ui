@@ -15,6 +15,7 @@ import { socket } from "@/contexts/SocketContext/socket";
 import { useLocation } from "@/contexts/Location";
 import AppHeader from "./AppHeader";
 import busIcon from "../assets/busicon.png";
+import AppMap from "./AppMap";
 
 const UserDriverHomeScreen = () => {
   const capacity = 10;
@@ -129,29 +130,7 @@ const UserDriverHomeScreen = () => {
           Rota: Batikent
         </Text>
       </View>
-      <MapView
-        provider={PROVIDER_GOOGLE}
-        style={styles.map}
-        initialRegion={{
-          latitude: 39.92113,
-          longitude: 32.85399,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }}
-        region={region}
-      >
-        {location && (
-          <Marker
-            coordinate={{
-              latitude: location.latitude,
-              longitude: location.longitude,
-            }}
-            title="Your Location"
-            description="Here you are"
-            image={busIcon}
-          />
-        )}
-      </MapView>
+      <AppMap />
       <View style={styles.buttonContainer}>
         <TouchableOpacity
           style={[styles.button, { backgroundColor: "#f0c54e", width: 300 }]}
@@ -212,11 +191,9 @@ const UserDriverHomeScreen = () => {
           </Text>
         </TouchableOpacity>
       </View>
-      
     </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
@@ -231,7 +208,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     backgroundColor: "#333333",
   },
-  
+
   infoText: {
     color: "#FFFFFF",
     fontSize: 20,
@@ -326,7 +303,6 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-
 });
 
 export default UserDriverHomeScreen;
