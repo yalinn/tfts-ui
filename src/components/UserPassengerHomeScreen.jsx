@@ -94,14 +94,7 @@ const UserPassengerHomeScreen = () => {
         </Text>
       </View>
       <AppMap />
-      <View style={styles.infoContainer}>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Capacity: {capacity}
-        </Text>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Left: {capacity - userCount}{" "}
-        </Text>
-      </View>
+      
       <Modal
         animationType="fade"
         transparent={true}
@@ -112,13 +105,6 @@ const UserPassengerHomeScreen = () => {
           <View style={styles.modalView}>
             <TouchableOpacity onPressIn={closePopUp}>
               <Text style={styles.closeText}>X</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPressIn={() => {
-                /*Settings Logic */
-              }}
-            >
-              <Text style={styles.optionText}>Settings</Text>
             </TouchableOpacity>
             <TouchableOpacity onPressIn={logout}>
               <Text style={styles.optionText}>Logout</Text>
@@ -275,6 +261,7 @@ const styles = StyleSheet.create({
     height: "50%",
   },
   button1Container: {
+    paddingTop: 10,
     alignItems: "center",
   },
   button1: {

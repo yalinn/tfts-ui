@@ -54,13 +54,6 @@ const AdminRouteEditorScreen = () => {
               <TouchableOpacity onPressIn={closePopUp}>
                 <Text style={styles.closeText}>X</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPressIn={() => {
-                  /*Settings Logic */
-                }}
-              >
-                <Text style={styles.optionText}>Settings</Text>
-              </TouchableOpacity>
               <TouchableOpacity onPressIn={logout}>
                 <Text style={styles.optionText}>Logout</Text>
               </TouchableOpacity>
