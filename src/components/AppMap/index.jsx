@@ -19,6 +19,7 @@ export default function AppMap() {
     longitudeDelta: 0.01,
   });
   function onBusMessage(message) {
+    console.log({ "Bus message": message });
     setBusList((busList) => [
       ...busList.filter((event) => event.driverId !== message.driverId),
       message,
@@ -37,6 +38,7 @@ export default function AppMap() {
     let driverInterval;
     if (!!socket && user?.userType === "driver" && location) {
       driverInterval = setInterval(() => {
+        console.log("Emitting location");
         socket.emit("location", {
           routeId: `1`,
           location,

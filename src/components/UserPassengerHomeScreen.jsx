@@ -59,6 +59,14 @@ const UserPassengerHomeScreen = () => {
   const [selectedNotificationType, setSelectedNotificationType] =
     useState(null);
 
+  useEffect(() => {
+    if (isRegistered) {
+      socket.emit("join", { room: "1" });
+    } else {
+      socket.emit("leave", { room: "1" });
+    }
+  }, [isRegistered]);
+
   const handleSelectNotificationType = (type) => {
     setSelectedNotificationType(type);
   };
