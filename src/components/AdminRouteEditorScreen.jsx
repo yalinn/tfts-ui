@@ -26,6 +26,25 @@ const AdminRouteEditorScreen = () => {
     setIsPopUpVisible(false);
   };
 
+  const [markers, setMarkers] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const toggleEditing = () => {
+    setIsEditing(!isEditing);
+  };
+
+  const updateMarker = (index, coordinate) => {
+    const newMarkers = [...markers];
+    newMarkers[index].coordinate = coordinate;
+    setMarkers(newMarkers);
+  };
+
+  const updateMarkerName = (index, name) => {
+    const newMarkers = [...markers];
+    newMarkers[index].name = name;
+    setMarkers(newMarkers);
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>

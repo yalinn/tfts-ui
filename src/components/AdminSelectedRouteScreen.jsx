@@ -1,216 +1,73 @@
-import { socket } from "@/contexts/SocketContext/socket";
-import React, { useEffect, useState } from "react";
-import { View, Text, Image, StyleSheet, TouchableOpacity,Modal } from "react-native";
-import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
-import * as Location from "expo-location"; // Updated import for expo-location
-import { useAuth } from "@/contexts/AuthContext";
+import React, { useEffect, useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import MapView, { Marker } from 'react-native-maps';
+import { getItem } from "@/utils/AsyncStorage";
 
 const AdminSelectedRouteScreen = () => {
-  const [fooEvents, setFooEvents] = useState([]);
-  const [userLocation, setUserLocation] = useState(null);
-  const [region, setRegion] = useState(null);
-  const { logout} = useAuth();
-  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-  const openPopUp = () => {
-    setIsPopUpVisible(true);
-  };
+  const navigation = useNavigation();
+  const route = useRoute();
+  const [routeDetails, setRouteDetails] = useState(null);
 
-  const closePopUp = () => {
-    setIsPopUpVisible(false);
-  };
+  useEffect(() => {
+    const fetchRouteDetails = async () => {
+      const token = await getItem("token");
+      try {
+        const response = await fetch(`https://tfts.yalin.app/roads/${route.params.routeId}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const data = await response.json();
+        setRouteDetails(data);
+      } catch (error) {
+        console.error('Error fetching route details:', error);
+      }
+    };
 
-    return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-        <Image
-          source={require('@/assets/tftslogo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-      <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
-  <View style={styles.iconContainer}>
-    <Image
-      source={require('@/assets/usericon.png')}
-      style={styles.userIcon}
-      resizeMode="contain"
-    />
-  </View>
-</TouchableOpacity>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={isPopUpVisible}
-        onRequestClose={closePopUp}
-      >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <TouchableOpacity onPressIn={closePopUp}>
-              <Text style={styles.closeText}>X</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPressIn={logout}>
-              <Text style={styles.optionText}>Logout</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-      </View>//end of header
-      <MapView
-        provider={PROVIDER_GOOGLE}
-        style={styles.map}
-        initialRegion={{
-          latitude: 39.92113,
-          longitude: 32.85399,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        }}
-        region={region} // Set the region to focus on user's location
-      >
-        {userLocation && (
-          <Marker
-            coordinate={{
-              latitude: userLocation.latitude,
-              longitude: userLocation.longitude,
-            }}
-            title="Your Location"
-            description="Here you are"
-          />
-        )}
-        {fooEvents
-          .filter((foo) => foo.location)
-          .map((foo) => (
+    fetchRouteDetails();
+  }, [route.params.routeId]);
+
+  if (!routeDetails) {
+    return <Text>Loading...</Text>;
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>{routeDetails.name}</Text>
+      <MapView style={styles.map}>
+        {routeDetails.stops.map((stop, index) => {
+          const [name, lat, long] = stop.split(',');
+          return (
             <Marker
-              key={foo.driverId}
-              coordinate={foo.location}
-              title={"Driver: " + foo.driverId}
-              description="Here you are"
+              key={index}
+              coordinate={{ latitude: parseFloat(lat), longitude: parseFloat(long) }}
+              title={name}
             />
-          ))}
+          );
+        })}
       </MapView>
-      <View style={styles.buttonsContainer}>
-        <TouchableOpacity
-          style={[
-            styles.button1,
-            { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
-          ]}
-          onPressIn={toggleRegistration}
-        >
-          <Text style={[styles.button1Text, { fontSize: 20 }]}>
-            Routes
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.button2,
-            { backgroundColor: "#f0c54e", width: 150, marginBottom: 5 },
-          ]}
-          onPressIn={toggleRegistration}
-        >
-          <Text style={[styles.button2Text, { fontSize: 20 }]}>
-            Notifications
-          </Text>
-        </TouchableOpacity>
-      </View>
-      
-      </View>
-    );
-  };
-  
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'flex',
-      backgroundColor: '#333333',
-    },
-    header: {
-      backgroundColor: '#f0c54e',
-      alignItems: 'center',
-      fontSize: 24,
-      fontWeight: 'bold',
-      marginBottom: 20,
-      paddingVertical: 10,
-    },
-    logo: {
-      width: 250,
-      height: 50,
-    },
-    popupTrigger: {
-      position: 'absolute',
-      top: 15,
-      right: 20,
-      zIndex: 999,
-      backgroundColor: '#f0c54e',
-      padding: 10,
-      borderRadius: 5,
-    },
-    iconContainer: {
-      marginBottom: 10, 
-    },
-    userIcon: {
-      width: 50,
-      height: 50,
-    },
-    centeredView: {
-      flex: 1,
-      justifyContent: 'flex-start',
-      alignItems: 'flex-end',
-      marginTop: 30,
-      marginRight: 20,
-    },
-    modalView: {
-      backgroundColor: '#f0c54e',
-      borderRadius: 5,
-      padding: 10,
-      shadowColor: '#000',
-      shadowOffset: {
-        width: 0,
-        height: 2,
-      },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      elevation: 5,
-    },
-    closeText: {
-      alignSelf: 'flex-end',
-      fontSize: 18,
-    },
-    optionText: {
-      paddingVertical: 8,
-      fontSize: 16,
-    },
-    map: {
-      flex: 1,
-      width: "100%",
-      height: "50%",
-    },
-    buttonsContainer: {
-      alignItems: "center",
-      
-    },
-    button1: {
-      backgroundColor: "#f0c54e",
-      width: 150,
-      alignItems: "center",
-      padding: 5,
-      borderRadius: 8,
-    },
-    button1Text: {
-      color: "#333333",
-      fontSize: 18,
-      fontWeight: "bold",
-    },
-    button2: {
-      backgroundColor: "#f0c54e",
-      width: 150,
-      alignItems: "center",
-      padding: 5,
-      borderRadius: 8,
-    },
-    button2Text: {
-      color: "#333333",
-      fontSize: 18,
-      fontWeight: "bold",
-    },
-  });
-  
-  export default AdminSelectedRouteScreen;
+      <Button title="Edit Route" onPress={() => navigation.navigate('EditRoute', { routeId: routeDetails.id })} />
+      <Button title="Edit Drivers" onPress={() => navigation.navigate('EditDrivers')} />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  map: {
+    width: '100%',
+    height: '70%',
+  },
+});
+
+export default AdminSelectedRouteScreen;

@@ -27,55 +27,7 @@ const dummyRoutes = [
       "name:,lat:,long:",
       "name:,lat:,long:",
     ],
-  },
-  {
-    id: "2",
-    name: "Kizilay",
-    plates: ["06 C 126", "06 C 127", "06 C 128"],
-    stops: [
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-    ],
-  },
-  {
-    id: "3",
-    name: "Balgat",
-    plates: ["06 C 129"],
-    stops: [
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-    ],
-  },
-  {
-    id: "4",
-    name: "Cankaya",
-    plates: ["06 C 130", "06 C 131"],
-    stops: [
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-    ],
-  },
-  {
-    id: "5",
-    name: "Etimesgut",
-    plates: ["06 C 132"],
-    stops: [
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-      "lat:,long:",
-    ],
-  },
+  }
 ];
 
 async function fetchRoutes() {
@@ -148,7 +100,7 @@ const AdminAllRoutesScreen = () => {
       <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
       <Button
         title="Details"
-        onPressIn={() => navigation.navigate("RoutePage", { routeId: item.id })}
+        onPressIn={() => navigation.navigate("SelectedRouteScreen", { routeId: item.id })}
       />
     </View>
   );
