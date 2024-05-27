@@ -92,6 +92,47 @@ async function fetchNotifications() {
   }
 }
 
+async function fetchUsers() {
+  try {
+    const response = await fetch("https://tfts.yalin.app/users", {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const users = await response.json();
+    return users;
+  } catch (error) {
+    console.error("An error occurred while fetching the users.", error);
+    return null;
+  }
+}
+async function setUserType(userId, userType) {
+  try {
+    const response = await fetch(`https://tfts.yalin.app/users/${userId}/userType`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(userType),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const updatedUser = await response.json();
+    return updatedUser;
+  } catch (error) {
+    console.error("An error occurred while setting the user type.", error);
+    return null;
+  }
+}
+
 const getTimePassed = (timestamp) => {
   const now = Date.now();
   const timePassed = now - timestamp; // convert timestamp to milliseconds
@@ -116,6 +157,13 @@ const UserAdminHomeScreen = () => {
   const [notifications, setNotifications] = useState([]);
   const capacity = 10;
   const [isRegistered, setIsRegistered] = useState(false);
+  const [isUserEditorVisible, setUserEditorVisible] = useState(false);
+  const openUserEditor = () => {
+    setUserEditorVisible(true);
+  };
+  const closeUserEditor = () => {
+    setUserEditorVisible(false);
+  };
   const [userCount, setUserCount] = useState(7);
   const [fooEvents, setFooEvents] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
@@ -345,7 +393,9 @@ const UserAdminHomeScreen = () => {
             </Text>
           </Pressable>
         </Link>
+        
       </View>
+
     </View>
   );
 };
