@@ -274,7 +274,19 @@ const UserAdminHomeScreen = () => {
           <FlatList
             horizontal
             data={notifications}
-            renderItem={renderItem}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("SelectedRouteScreen", { routeId: item.id })}
+              >
+                <View style={styles.notificationItem}>
+                  <Text style={styles.notificationText}>
+                    {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
+                    {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route{" "}
+                    {getTimePassed(new Date(item.created_at).getTime())}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            )}
             keyExtractor={(item) => item.id}
           />
         </View>
@@ -288,15 +300,12 @@ const UserAdminHomeScreen = () => {
               latitudeDelta: 0.01,
               longitudeDelta: 0.01,
             }}
-            region={region} // Set the region to focus on user's location
-            onPressIn={handlePress}
+            region={region}
+            onPress={handlePress}
           >
             {userLocation && (
               <Marker
-                coordinate={{
-                  latitude: userLocation.latitude,
-                  longitude: userLocation.longitude,
-                }}
+                coordinate={userLocation}
                 title="Your Location"
                 description="Here you are"
                 image={busIcon}
@@ -325,32 +334,21 @@ const UserAdminHomeScreen = () => {
         </View>
       </View>
       <View style={styles.infoContainer}>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Capacity: {capacity}
-        </Text>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Left: {capacity - userCount}{" "}
-        </Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>Capacity: 10</Text>
+        <Text style={[styles.infoText, { color: "#f0c54e" }]}>Left: 3</Text>
       </View>
       <Modal
         animationType="fade"
         transparent={true}
         visible={isPopUpVisible}
-        onRequestClose={closePopUp}
+        onRequestClose={() => setIsPopUpVisible(false)}
       >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
-            <TouchableOpacity onPressIn={closePopUp}>
+            <TouchableOpacity onPress={() => setIsPopUpVisible(false)}>
               <Text style={styles.closeText}>X</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPressIn={() => {
-                /*Settings Logic */
-              }}
-            >
-              <Text style={styles.optionText}>Settings</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPressIn={logout}>
+            <TouchableOpacity onPress={logout}>
               <Text style={styles.optionText}>Logout</Text>
             </TouchableOpacity>
           </View>
@@ -361,12 +359,7 @@ const UserAdminHomeScreen = () => {
           href={"/routes"}
           style={[
             styles.button1,
-            {
-              backgroundColor: "#f0c54e",
-              width: 190,
-              height: 40,
-              marginBottom: 5,
-            },
+            { backgroundColor: "#f0c54e", width: 190, height: 40, marginBottom: 5 },
           ]}
           asChild
         >
@@ -378,24 +371,15 @@ const UserAdminHomeScreen = () => {
           href={"/notifications"}
           style={[
             styles.button2,
-            {
-              backgroundColor: "#f0c54e",
-              width: 190,
-              height: 40,
-              marginBottom: 5,
-            },
+            { backgroundColor: "#f0c54e", width: 190, height: 40, marginBottom: 5 },
           ]}
           asChild
         >
           <Pressable>
-            <Text style={[styles.button2Text, { fontSize: 20 }]}>
-              Notifications
-            </Text>
+            <Text style={[styles.button2Text, { fontSize: 20 }]}>Notifications</Text>
           </Pressable>
         </Link>
-        
       </View>
-
     </View>
   );
 };

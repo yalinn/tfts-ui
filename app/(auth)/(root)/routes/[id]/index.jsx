@@ -1,156 +1,61 @@
-// sample view, not used in the app
-import { Fragment } from "react";
-
-const App = () => {
-  return (
-    <Fragment>
-      <AdminAllRoutesScreen />
-    </Fragment>
-  );
-};
-
-export default App;
-
-import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  FlatList,
-  Button,
-} from "react-native";
-import { useAuth } from "@/contexts/AuthContext";
-import { useNavigation } from "@react-navigation/native";
-
+import React, { useEffect, useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import MapView, { Marker } from 'react-native-maps';
 import { getItem } from "@/utils/AsyncStorage";
 
-const dummyRoutes = [
-  {
-    id: "1",
-    name: "Batikent",
-    plates: ["06 C 123", "06 C 124", "06 C 125"],
-    paths: ["path1", "path2", "path3", "path4", "path5"],
-    stops: [
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-    ],
-  },
-];
-
-async function fetchRoutes() {
-  const token = await getItem("token");
-  try {
-    return await fetch("https://tfts.yalin.app/roads", {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    }).then((response) => {
-      return response.json();
-    });
-  } catch (error) {
-    console.error("Error fetching roads:", error);
-    return dummyRoutes;
-  }
-}
-
-const AdminAllRoutesScreen = () => {
-  const { logout } = useAuth();
-  const [roads, setRoads] = useState([]);
-  const [sortType, setSortType] = useState("");
-  const [sortAsc, setSortAsc] = useState(true);
+const AdminSelectedRouteScreen = () => {
   const navigation = useNavigation();
+  const route = useRoute();
+  const { routeId } = route.params;
+  const [routeDetails, setRouteDetails] = useState(null);
+
   useEffect(() => {
-    fetchRoutes().then((r) => {
-      if (r?.error) {
-        logout();
-        return;
+    const fetchRouteDetails = async () => {
+      const token = await getItem("token");
+      try {
+        const response = await fetch(`https://tfts.yalin.app/roads/${routeId}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const data = await response.json();
+        setRouteDetails(data);
+      } catch (error) {
+        console.error('Error fetching route details:', error);
       }
-      setRoads(r || dummyRoutes);
-    });
-  }, []);
-  useEffect(() => {
-    setRoads((roads) =>
-      roads.sort((a, b) => {
-        if (sortType === "") return 0;
+    };
 
-        let comparison = 0;
-        if (a[sortType] > b[sortType]) {
-          comparison = 1;
-        } else if (a[sortType] < b[sortType]) {
-          comparison = -1;
-        }
+    fetchRouteDetails();
+  }, [routeId]);
 
-        return sortAsc ? comparison : -comparison;
-      })
-    );
-  }, [sortType, sortAsc, roads]);
+  if (!routeDetails) {
+    return <Text>Loading...</Text>;
+  }
+
   return (
     <View style={styles.container}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          padding: 10,
-          backgroundColor: "#f0c54e",
-        }}
-      >
-        <TouchableOpacity
-          onPressIn={() => {
-            setSortType("type");
-            setSortAsc(!sortAsc);
-          }}
-        >
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPressIn={() => {
-            setSortType("date");
-            setSortAsc(!sortAsc);
-          }}
-        >
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Time</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPressIn={() => {
-            setSortType("route");
-            setSortAsc(!sortAsc);
-          }}
-        >
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
-        </TouchableOpacity>
-      </View>
-      <FlatList
-        data={roads}
-        renderItem={({ item }) => (
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              padding: 10,
-            }}
-          >
-            <Text style={{ fontSize: 18 }}>{item.name}</Text>
-            <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
-            <TouchableOpacity
-              onPressIn={() =>
-                navigation.navigate("SelectedRouteScreen", {
-                  routeId: item.id,
-                })
-              }
-            >
-              <Text>Details</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ backgroundColor: "#d7a948" }}
+      <Text style={styles.title}>{routeDetails.name}</Text>
+      <MapView style={styles.map}>
+        {routeDetails.stops.map((stop, index) => {
+          const [name, lat, long] = stop.split(',');
+          return (
+            <Marker
+              key={index}
+              coordinate={{ latitude: parseFloat(lat), longitude: parseFloat(long) }}
+              title={name}
+            />
+          );
+        })}
+      </MapView>
+      <Button
+        title="Edit Route"
+        onPress={() => navigation.navigate('RouteEditor', { routeId: routeDetails.id })}
+      />
+      <Button
+        title="Edit Drivers"
+        onPress={() => navigation.navigate('EditDrivers')}
       />
     </View>
   );
@@ -159,76 +64,17 @@ const AdminAllRoutesScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#333333",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  header: {
-    backgroundColor: "#f0c54e",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
+  title: {
     fontSize: 24,
-    paddingVertical: 10,
+    fontWeight: 'bold',
   },
-  logo: {
-    width: 250,
-    height: 50,
-  },
-  backIcon: {
-    position: "absolute",
-    top: 25,
-    left: 20,
-    width: 40,
-    height: 40,
-  },
-  backButton: {
-    position: "absolute",
-    top: 5,
-    left: 10,
-    backgroundColor: "#f0c54e",
-    borderRadius: 5,
-  },
-  popupTrigger: {
-    position: "absolute",
-    top: 15,
-    right: 0,
-    zIndex: 999,
-    backgroundColor: "#f0c54e",
-    padding: 10,
-    borderRadius: 5,
-  },
-  iconContainer: {
-    marginBottom: 10,
-  },
-  userIcon: {
-    width: 50,
-    height: 50,
-  },
-  centeredView: {
-    flex: 1,
-    justifyContent: "flex-start",
-    alignItems: "flex-end",
-    marginTop: 30,
-    marginRight: 20,
-  },
-  modalView: {
-    backgroundColor: "#f0c54e",
-    borderRadius: 5,
-    padding: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  closeText: {
-    alignSelf: "flex-end",
-    fontSize: 18,
-  },
-  optionText: {
-    paddingVertical: 8,
-    fontSize: 16,
+  map: {
+    width: '100%',
+    height: '70%',
   },
 });
+
+export default AdminSelectedRouteScreen;

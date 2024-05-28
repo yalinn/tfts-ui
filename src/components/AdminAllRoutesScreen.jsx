@@ -2,16 +2,12 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   TouchableOpacity,
-  Modal,
   FlatList,
-  Button,
 } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigation } from "@react-navigation/native";
-
 import { getItem } from "@/utils/AsyncStorage";
 
 const dummyRoutes = [
@@ -27,7 +23,7 @@ const dummyRoutes = [
       "name:,lat:,long:",
       "name:,lat:,long:",
     ],
-  }
+  },
 ];
 
 async function fetchRoutes() {
@@ -49,10 +45,11 @@ async function fetchRoutes() {
 
 const AdminAllRoutesScreen = () => {
   const { logout } = useAuth();
-  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [roads, setRoads] = useState([]);
   const [sortType, setSortType] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
+  const navigation = useNavigation();
+
   useEffect(() => {
     fetchRoutes().then((r) => {
       if (r?.error) {
@@ -62,15 +59,7 @@ const AdminAllRoutesScreen = () => {
       setRoads(r || dummyRoutes);
     });
   }, []);
-  const openPopUp = () => {
-    setIsPopUpVisible(true);
-  };
 
-  const closePopUp = () => {
-    setIsPopUpVisible(false);
-  };
-
-  const navigation = useNavigation();
   useEffect(() => {
     setRoads((roads) =>
       roads.sort((a, b) => {
@@ -87,23 +76,6 @@ const AdminAllRoutesScreen = () => {
       })
     );
   }, [sortType, sortAsc, roads]);
-
-  const renderItem = ({ item }) => (
-    <View
-      style={{
-        flexDirection: "row",
-        justifyContent: "space-between",
-        padding: 10,
-      }}
-    >
-      <Text style={{ fontSize: 18 }}>{item.name}</Text>
-      <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
-      <Button
-        title="Details"
-        onPressIn={() => navigation.navigate("SelectedRouteScreen", { routeId: item.id })}
-      />
-    </View>
-  );
 
   return (
     <View style={styles.container}>
@@ -142,7 +114,27 @@ const AdminAllRoutesScreen = () => {
       </View>
       <FlatList
         data={roads}
-        renderItem={renderItem}
+        renderItem={({ item }) => (
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              padding: 10,
+            }}
+          >
+            <Text style={{ fontSize: 18 }}>{item.name}</Text>
+            <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
+            <TouchableOpacity
+              onPressIn={() =>
+                navigation.navigate("SelectedRouteScreen", {
+                  routeId: item.id,
+                })
+              }
+            >
+              <Text>Details</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ backgroundColor: "#d7a948" }}
       />
