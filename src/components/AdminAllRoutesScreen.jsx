@@ -5,19 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 import { getItem } from "@/utils/AsyncStorage";
 
 const dummyRoutes = [
-  {
-    id: "1",
-    name: "Batikent",
-    plates: ["06 C 123", "06 C 124", "06 C 125"],
-    paths: ["path1", "path2", "path3", "path4", "path5"],
-    stops: [
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-      "name:,lat:,long:",
-    ],
-  },
+  
 ];
 
 async function fetchRoutes() {

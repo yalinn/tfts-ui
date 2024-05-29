@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    height: 70,
+    paddingVertical: 30,
+    paddingHorizontal: 15,
+    height: 55,
   },
   logoContainer: {
     flex: 1,

@@ -107,10 +107,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#f0c54e",
     alignItems: "center",
     paddingVertical: 1,
+    padding: 10,
+    height: 55,
+
   },
   logo: {
     width: 250,
-    height: 50,
+    height: 55,
   },
   form: {
     flex: 1,

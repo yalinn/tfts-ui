@@ -3,21 +3,20 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   TouchableOpacity,
   Modal,
   Pressable,
   FlatList,
-  Picker,
+  TextInput,
 } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { Picker } from "@react-native-picker/picker";
+import { getItem } from "@/utils/AsyncStorage";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
-import * as Location from "expo-location"; // Updated import for expo-location
+import * as Location from "expo-location";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useRouter } from "expo-router";
-import busIcon from '../assets/busicon.png'; 
-
+import busIcon from "../assets/busicon.png";
 
 const dummyNotifications = [
   {
@@ -32,55 +31,9 @@ const dummyNotifications = [
     },
     notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-7b1b7b1b7b1b",
   },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
-    type: "type 2",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "kizilay",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-8b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
-    type: "type 2",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "batikent",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-9b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
-    type: "type 1",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "batikent",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-1b1b7b1b7b1b",
-  },
-  {
-    id: "b9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
-    type: "type 3",
-    created_at: "2024-04-29T20:52:47Z",
-    plate: "06 C 123",
-    route: "balgat",
-    location: {
-      latitude: 39.92113,
-      longitude: 32.85399,
-    },
-    notifierID: "c9a7b1b0-7b1b-4b1b-8b1b-2b1b7b1b7b1b",
-  },
+  // ... other notifications
 ];
+
 async function fetchNotifications() {
   try {
     return await fetch("https://tfts.yalin.app/reports", {
@@ -138,9 +91,9 @@ async function setUserType(userId, userType) {
   const token = await getItem("token");
   try {
     const response = await fetch(`https://tfts.yalin.app/users/${userId}/userType`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ userType }),
@@ -161,18 +114,26 @@ async function setUserType(userId, userType) {
 const UserAdminHomeScreen = () => {
   const [notifications, setNotifications] = useState([]);
   const [users, setUsers] = useState([]);
+  const [filteredUsers, setFilteredUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedRole, setSelectedRole] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const { logout } = useAuth();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [fooEvents, setFooEvents] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [region, setRegion] = useState(null);
   const [markerCoordinates, setMarkerCoordinates] = useState(null);
+  const [isRoleManagementExpanded, setIsRoleManagementExpanded] = useState(false);
 
   useEffect(() => {
     fetchNotifications().then(setNotifications);
-    fetchUsers().then(setUsers).catch(error => console.error("Failed to fetch users:", error)); // Additional debug information
+    fetchUsers()
+      .then((fetchedUsers) => {
+        setUsers(fetchedUsers);
+        setFilteredUsers(fetchedUsers);
+      })
+      .catch((error) => console.error("Failed to fetch users:", error));
   }, []);
 
   useEffect(() => {
@@ -236,6 +197,29 @@ const UserAdminHomeScreen = () => {
     } else {
       console.warn("No user or role selected");
     }
+    setIsRoleManagementExpanded(false); // close the role management section
+  };
+
+  const toggleRoleManagement = () => {
+    setIsRoleManagementExpanded(!isRoleManagementExpanded);
+  };
+
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+    if (query === "") {
+      setFilteredUsers(users);
+    } else {
+      const filtered = users
+        .filter((user) =>
+          user.username.toLowerCase().includes(query.toLowerCase())
+        )
+        .sort((a, b) => {
+          const aIndex = a.username.toLowerCase().indexOf(query.toLowerCase());
+          const bIndex = b.username.toLowerCase().indexOf(query.toLowerCase());
+          return aIndex - bIndex;
+        });
+      setFilteredUsers(filtered);
+    }
   };
 
   return (
@@ -245,11 +229,16 @@ const UserAdminHomeScreen = () => {
           horizontal
           data={notifications}
           renderItem={({ item }) => (
-            <TouchableOpacity onPress={() => navigation.navigate("SelectedRouteScreen", { routeId: item.id })}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("SelectedRouteScreen", { routeId: item.id })
+              }
+            >
               <View style={styles.notificationItem}>
                 <Text style={styles.notificationText}>
                   {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
-                  {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route{" "}
+                  {item.route.charAt(0).toUpperCase() + item.route.slice(1)}{" "}
+                  Route{" "}
                   {getTimePassed(new Date(item.created_at).getTime())}
                 </Text>
               </View>
@@ -318,63 +307,101 @@ const UserAdminHomeScreen = () => {
           </View>
         </View>
       </Modal>
-      <View style={styles.buttonsContainer}>
-        <Link
-          href={"/routes"}
-          style={[
-            styles.button1,
-            { backgroundColor: "#f0c54e", width: 190, height: 40, marginBottom: 5 },
-          ]}
-          asChild
-        >
-          <Pressable>
-            <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
-          </Pressable>
-        </Link>
-        <Link
-          href={"/notifications"}
-          style={[
-            styles.button2,
-            { backgroundColor: "#f0c54e", width: 190, height: 40, marginBottom: 5 },
-          ]}
-          asChild
-        >
-          <Pressable>
-            <Text style={[styles.button2Text, { fontSize: 20 }]}>Notifications</Text>
-          </Pressable>
-        </Link>
-      </View>
+      {!isRoleManagementExpanded && (
+        <View style={styles.buttonsContainer}>
+          <Link
+            href={"/routes"}
+            style={[
+              styles.button1,
+              {
+                backgroundColor: "#f0c54e",
+                width: 190,
+                height: 40,
+                marginBottom: 5,
+              },
+            ]}
+            asChild
+          >
+            <Pressable>
+              <Text style={[styles.button1Text, { fontSize: 20 }]}>Routes</Text>
+            </Pressable>
+          </Link>
+          <Link
+            href={"/notifications"}
+            style={[
+              styles.button2,
+              {
+                backgroundColor: "#f0c54e",
+                width: 190,
+                height: 40,
+                marginBottom: 5,
+              },
+            ]}
+            asChild
+          >
+            <Pressable>
+              <Text style={[styles.button2Text, { fontSize: 20 }]}>
+                Notifications
+              </Text>
+            </Pressable>
+          </Link>
+        </View>
+      )}
       <View style={styles.userEditorContainer}>
-        <Text style={styles.headerText}>User Role Management</Text>
-        <FlatList
-          data={users}
-          renderItem={({ item }) => (
-            <View style={styles.userItem}>
-              <Text style={styles.userText}>{item.username}</Text>
-              <Picker
-                selectedValue={selectedUser === item.id ? selectedRole : item.userType}
-                style={styles.picker}
-                onValueChange={(itemValue) => {
-                  setSelectedUser(item.id);
-                  setSelectedRole(itemValue);
-                }}
-              >
-                <Picker.Item label="Passenger" value="passenger" />
-                <Picker.Item label="Driver" value="driver" />
-                <Picker.Item label="Admin" value="admin" />
-              </Picker>
-            </View>
-          )}
-          keyExtractor={(item) => item.id}
-        />
-        <TouchableOpacity onPress={handleChangeUserType} style={styles.changeRoleButton}>
-          <Text style={styles.changeRoleButtonText}>Change Role</Text>
-        </TouchableOpacity>
-      </View>
+  <View style={styles.headerContainer}>
+    <Text style={styles.headerText}>User Role Management</Text>
+    <TouchableOpacity
+      onPress={() => {
+        if (isRoleManagementExpanded) {
+          handleChangeUserType();
+        }
+        toggleRoleManagement();
+      }}
+      style={styles.changeRoleButton}
+    >
+      <Text style={styles.changeRoleButtonText}>
+        {isRoleManagementExpanded ? "Save & Close" : "Open Roles Menu"}
+      </Text>
+    </TouchableOpacity>
+  </View>
+  {isRoleManagementExpanded && (
+    <>
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search users"
+        value={searchQuery}
+        onChangeText={handleSearch}
+      />
+      <FlatList
+        data={filteredUsers}
+        renderItem={({ item }) => (
+          <View style={styles.userItem}>
+            <Text style={styles.userText}>{item.username}</Text>
+            <Picker
+              selectedValue={
+                selectedUser === item.id ? selectedRole : item.userType
+              }
+              style={styles.picker}
+              onValueChange={(itemValue) => {
+                setSelectedUser(item.id);
+                setSelectedRole(itemValue);
+              }}
+            >
+              <Picker.Item label="Passenger" value="passenger" />
+              <Picker.Item label="Driver" value="driver" />
+              <Picker.Item label="Admin" value="admin" />
+            </Picker>
+          </View>
+        )}
+        keyExtractor={(item) => item.id}
+      />
+    </>
+  )}
+</View>
+
     </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   popupTrigger: {
@@ -467,6 +494,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     flexDirection: "row",
     marginTop: 5,
+    padding: 5,
   },
   button1: {
     backgroundColor: "#f0c54e",
@@ -494,7 +522,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   notificationContainer: {
-    maxHeight: 50, // adjust this value as needed
+    maxHeight: 50,
   },
   notificationItem: {
     flexDirection: "row",
@@ -509,39 +537,64 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   userEditorContainer: {
-    marginTop: 10,
+    marginTop: 0,
     padding: 10,
     backgroundColor: "#f0c54e",
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   headerText: {
     fontSize: 18,
     fontWeight: "bold",
-    marginBottom: 10,
+    marginBottom: 5,
   },
   userItem: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: 10,
+    padding: 1,
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: "#000000",
   },
   userText: {
     fontSize: 16,
   },
   picker: {
     width: 150,
+    zIndex: 10,
   },
   changeRoleButton: {
     backgroundColor: "#333333",
     padding: 10,
     borderRadius: 5,
     alignItems: "center",
-    marginTop: 10,
+    marginTop: 0,
+    width: 150,
   },
   changeRoleButtonText: {
     color: "#f0c54e",
+    fontSize: 16,
+  },
+  saveButton: {
+    backgroundColor: "#333333",
+    padding: 10,
+    borderRadius: 5,
+    alignItems: "center",
+    marginTop: 10,
+    width: 150,
+  },
+  saveButtonText: {
+    color: "#f0c54e",
     fontSize: 18,
+  },
+  searchInput: {
+    backgroundColor: "#fff",
+    borderRadius: 5,
+    padding: 10,
+    marginVertical: 10,
   },
 });
 
