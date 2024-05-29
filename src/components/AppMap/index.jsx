@@ -114,7 +114,7 @@ export default function AppMap() {
             radius={
               typeof location.accuracy === "number"
                 ? location.accuracy * 1
-                : 1000
+                : 50
             }
             strokeColor="#0091ff"
             fillColor="rgba(0, 255, 255, 0.15)"

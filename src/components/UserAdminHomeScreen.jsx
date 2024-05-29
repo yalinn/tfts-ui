@@ -9,6 +9,7 @@ import {
   Modal,
   Pressable,
   FlatList,
+  Picker,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
@@ -83,53 +84,10 @@ const dummyNotifications = [
 async function fetchNotifications() {
   try {
     return await fetch("https://tfts.yalin.app/reports", {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
     }).then((response) => response.json());
   } catch (error) {
     return dummyNotifications;
-  }
-}
-
-async function fetchUsers() {
-  try {
-    const response = await fetch("https://tfts.yalin.app/users", {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const users = await response.json();
-    return users;
-  } catch (error) {
-    console.error("An error occurred while fetching the users.", error);
-    return null;
-  }
-}
-async function setUserType(userId, userType) {
-  try {
-    const response = await fetch(`https://tfts.yalin.app/users/${userId}/userType`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(userType),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const updatedUser = await response.json();
-    return updatedUser;
-  } catch (error) {
-    console.error("An error occurred while setting the user type.", error);
-    return null;
   }
 }
 
@@ -153,51 +111,69 @@ const getTimePassed = (timestamp) => {
   return `${daysPassed} days ago`;
 };
 
+async function fetchUsers() {
+  const token = await getItem("token");
+  try {
+    const response = await fetch("https://tfts.yalin.app/users", {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const users = await response.json();
+    console.log("Fetched users:", users); // Debug information
+    return users;
+  } catch (error) {
+    console.error("An error occurred while fetching the users.", error);
+    return [];
+  }
+}
+
+async function setUserType(userId, userType) {
+  const token = await getItem("token");
+  try {
+    const response = await fetch(`https://tfts.yalin.app/users/${userId}/userType`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ userType }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const updatedUser = await response.json();
+    return updatedUser;
+  } catch (error) {
+    console.error("An error occurred while setting the user type.", error);
+    return null;
+  }
+}
+
 const UserAdminHomeScreen = () => {
   const [notifications, setNotifications] = useState([]);
-  const capacity = 10;
-  const [isRegistered, setIsRegistered] = useState(false);
-  const [isUserEditorVisible, setUserEditorVisible] = useState(false);
-  const openUserEditor = () => {
-    setUserEditorVisible(true);
-  };
-  const closeUserEditor = () => {
-    setUserEditorVisible(false);
-  };
-  const [userCount, setUserCount] = useState(7);
+  const [users, setUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedRole, setSelectedRole] = useState("");
+  const { logout } = useAuth();
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [fooEvents, setFooEvents] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const [region, setRegion] = useState(null);
   const [markerCoordinates, setMarkerCoordinates] = useState(null);
-  const { logout } = useAuth();
-
-  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-  const router = useRouter();
-  const openPopUp = () => {
-    setIsPopUpVisible(true);
-  };
-
-  const closePopUp = () => {
-    setIsPopUpVisible(false);
-  };
 
   useEffect(() => {
-    fetchNotifications().then((notifications) => {
-      setNotifications(notifications);
-    });
+    fetchNotifications().then(setNotifications);
+    fetchUsers().then(setUsers).catch(error => console.error("Failed to fetch users:", error)); // Additional debug information
   }, []);
-
-  const renderItem = ({ item }) => (
-    <TouchableOpacity onPressIn={() => {}}>
-      <View style={styles.notificationItem}>
-        <Text style={styles.notificationText}>
-          {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
-          {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route{" "}
-          {getTimePassed(new Date(item.created_at).getTime())}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
 
   useEffect(() => {
     socket.connect();
@@ -206,18 +182,15 @@ const UserAdminHomeScreen = () => {
       console.log("hello");
     });
     function onFooEvent(value) {
-      console.log({ fooEvents });
       setFooEvents((fooEvents) => [
         ...fooEvents.filter((event) => event.driverId !== value.driverId),
         value,
       ]);
     }
     const inr = setInterval(() => {
-      /* console.log("emitting"); */
       socket.emit("whereUat");
     }, 1000);
     socket.on("hereIam", onFooEvent);
-    console.log(fooEvents);
 
     return () => {
       socket.off("hereIam", onFooEvent);
@@ -226,18 +199,10 @@ const UserAdminHomeScreen = () => {
   }, [fooEvents]);
 
   const handlePress = (e) => {
-    setMarkerCoordinates(null);
-    if (markerCoordinates) {
-      setMarkerCoordinates(null);
-    } else {
-      setMarkerCoordinates(e.nativeEvent.coordinate);
-    }
+    setMarkerCoordinates(e.nativeEvent.coordinate);
   };
 
   const getUserCurrentLocation = async () => {
-    /* const permissionGranted = await requestLocationPermission();
-    if (permissionGranted) { */
-
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status === "granted") {
@@ -254,89 +219,88 @@ const UserAdminHomeScreen = () => {
         });
       } else {
         console.error("Permission to access location was denied");
-        // Handle denial of location permission here
       }
     } catch (error) {
       console.error("Error fetching location: ", error);
-      // Handle other location-related errors here
-      //await requestLocationPermission();
     }
-    //}
   };
+
   useEffect(() => {
     getUserCurrentLocation();
   }, []);
 
+  const handleChangeUserType = async () => {
+    if (selectedUser && selectedRole) {
+      await setUserType(selectedUser, selectedRole);
+      fetchUsers().then(setUsers);
+    } else {
+      console.warn("No user or role selected");
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <View style={styles.container}>
-        <View style={styles.notificationContainer}>
-          <FlatList
-            horizontal
-            data={notifications}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                onPress={() => navigation.navigate("SelectedRouteScreen", { routeId: item.id })}
-              >
-                <View style={styles.notificationItem}>
-                  <Text style={styles.notificationText}>
-                    {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
-                    {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route{" "}
-                    {getTimePassed(new Date(item.created_at).getTime())}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )}
-            keyExtractor={(item) => item.id}
-          />
-        </View>
-        <View style={styles.mapContainer}>
-          <MapView
-            provider={PROVIDER_GOOGLE}
-            style={styles.map}
-            initialRegion={{
-              latitude: 39.92113,
-              longitude: 32.85399,
-              latitudeDelta: 0.01,
-              longitudeDelta: 0.01,
-            }}
-            region={region}
-            onPress={handlePress}
-          >
-            {userLocation && (
+      <View style={styles.notificationContainer}>
+        <FlatList
+          horizontal
+          data={notifications}
+          renderItem={({ item }) => (
+            <TouchableOpacity onPress={() => navigation.navigate("SelectedRouteScreen", { routeId: item.id })}>
+              <View style={styles.notificationItem}>
+                <Text style={styles.notificationText}>
+                  {item.type.charAt(0).toUpperCase() + item.type.slice(1)}: In{" "}
+                  {item.route.charAt(0).toUpperCase() + item.route.slice(1)} Route{" "}
+                  {getTimePassed(new Date(item.created_at).getTime())}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          )}
+          keyExtractor={(item) => item.id}
+        />
+      </View>
+      <View style={styles.mapContainer}>
+        <MapView
+          provider={PROVIDER_GOOGLE}
+          style={styles.map}
+          initialRegion={{
+            latitude: 39.92113,
+            longitude: 32.85399,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01,
+          }}
+          region={region}
+          onPress={handlePress}
+        >
+          {userLocation && (
+            <Marker
+              coordinate={userLocation}
+              title="Your Location"
+              description="Here you are"
+              image={busIcon}
+            />
+          )}
+          {fooEvents
+            .filter((foo) => foo.location)
+            .map((foo) => (
               <Marker
-                coordinate={userLocation}
-                title="Your Location"
+                key={foo.driverId}
+                coordinate={foo.location}
+                title={"Driver: " + foo.driverId}
                 description="Here you are"
-                image={busIcon}
               />
-            )}
-            {fooEvents
-              .filter((foo) => foo.location)
-              .map((foo) => (
-                <Marker
-                  key={foo.driverId}
-                  coordinate={foo.location}
-                  title={"Driver: " + foo.driverId}
-                  description="Here you are"
-                />
-              ))}
-            {markerCoordinates && (
-              <Marker
-                coordinate={markerCoordinates}
-                title="Selected Position"
-                description="ye"
-              >
-                <Text>konum</Text>
-              </Marker>
-            )}
-          </MapView>
-        </View>
+            ))}
+          {markerCoordinates && (
+            <Marker
+              coordinate={markerCoordinates}
+              title="Selected Position"
+              description="ye"
+            >
+              <Text>konum</Text>
+            </Marker>
+          )}
+        </MapView>
       </View>
-      <View style={styles.infoContainer}>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>Capacity: 10</Text>
-        <Text style={[styles.infoText, { color: "#f0c54e" }]}>Left: 3</Text>
-      </View>
+
       <Modal
         animationType="fade"
         transparent={true}
@@ -380,9 +344,37 @@ const UserAdminHomeScreen = () => {
           </Pressable>
         </Link>
       </View>
+      <View style={styles.userEditorContainer}>
+        <Text style={styles.headerText}>User Role Management</Text>
+        <FlatList
+          data={users}
+          renderItem={({ item }) => (
+            <View style={styles.userItem}>
+              <Text style={styles.userText}>{item.username}</Text>
+              <Picker
+                selectedValue={selectedUser === item.id ? selectedRole : item.userType}
+                style={styles.picker}
+                onValueChange={(itemValue) => {
+                  setSelectedUser(item.id);
+                  setSelectedRole(itemValue);
+                }}
+              >
+                <Picker.Item label="Passenger" value="passenger" />
+                <Picker.Item label="Driver" value="driver" />
+                <Picker.Item label="Admin" value="admin" />
+              </Picker>
+            </View>
+          )}
+          keyExtractor={(item) => item.id}
+        />
+        <TouchableOpacity onPress={handleChangeUserType} style={styles.changeRoleButton}>
+          <Text style={styles.changeRoleButtonText}>Change Role</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   popupTrigger: {
@@ -474,6 +466,7 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     justifyContent: "center",
     flexDirection: "row",
+    marginTop: 5,
   },
   button1: {
     backgroundColor: "#f0c54e",
@@ -515,17 +508,41 @@ const styles = StyleSheet.create({
   notificationText: {
     fontSize: 18,
   },
+  userEditorContainer: {
+    marginTop: 10,
+    padding: 10,
+    backgroundColor: "#f0c54e",
+  },
+  headerText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  userItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+  },
+  userText: {
+    fontSize: 16,
+  },
+  picker: {
+    width: 150,
+  },
+  changeRoleButton: {
+    backgroundColor: "#333333",
+    padding: 10,
+    borderRadius: 5,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  changeRoleButtonText: {
+    color: "#f0c54e",
+    fontSize: 18,
+  },
 });
 
 export default UserAdminHomeScreen;
-
-import Svg, { Path } from "react-native-svg";
-
-export function IconBxsMapPin(props) {
-  return (
-    <Svg viewBox="0 0 24 24" fill="red" height="1rem" width="1rem" {...props}>
-      <Path d="M12 17l1-2V9.858c1.721-.447 3-2 3-3.858 0-2.206-1.794-4-4-4S8 3.794 8 6c0 1.858 1.279 3.411 3 3.858V15l1 2z" />
-      <Path d="M16.267 10.563l-.533 1.928C18.325 13.207 20 14.584 20 16c0 1.892-3.285 4-8 4s-8-2.108-8-4c0-1.416 1.675-2.793 4.267-3.51l-.533-1.928C4.197 11.54 2 13.623 2 16c0 3.364 4.393 6 10 6s10-2.636 10-6c0-2.377-2.197-4.46-5.733-5.437z" />
-    </Svg>
-  );
-}

@@ -1,50 +1,50 @@
 import { useAuth } from "@/contexts/AuthContext";
 import React, { useEffect, useState } from "react";
-import { View, TextInput, Button, StyleSheet, Image, Text,Switch } from "react-native";
+import { View, TextInput, Button, StyleSheet, Image, Text, Switch } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { router } from "expo-router";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberPassword, setRememberPassword] = useState(false);
-  const [rememberUsername, setRememberUsername] = useState(false);
-  const handleValueChange = (newValue) => {
-    setRememberUsername(newValue);
-    setRememberPassword(newValue);
-  };
+  const [rememberMe, setRememberMe] = useState(false);
   const { login, user } = useAuth();
   const navigation = useNavigation();
 
   useEffect(() => {
-    if (user && user.userType || user && user.userType === "") {
-      switch (user.userType) {
-        default:
-          router.replace("/");
-          break;
-      }
-    }
-  }, [user]);
+    const loadCredentials = async () => {
+      const storedUsername = await AsyncStorage.getItem('username');
+      const storedPassword = await AsyncStorage.getItem('password');
+      const storedRememberMe = await AsyncStorage.getItem('rememberMe') === 'true';
 
-  /*   async function fetchHello() {
-    const response = await fetch('/api/auth', {
-      method: "POST",
-    });
-    const data = await response.json();
-    console.log(data);
-    
-  }
-  
-  useEffect(() => {
-    fetchHello();
-  }, []); */
+      if (storedRememberMe) {
+        setUsername(storedUsername || "");
+        setPassword(storedPassword || "");
+        setRememberMe(storedRememberMe);
+      }
+    };
+
+    loadCredentials();
+  }, []);
 
   useEffect(() => {
     if (user && user.userType) {
       router.replace("/");
     }
   }, [user]);
-  const handleLogin = () => {
+
+  const handleLogin = async () => {
+    if (rememberMe) {
+      await AsyncStorage.setItem('username', username);
+      await AsyncStorage.setItem('password', password);
+      await AsyncStorage.setItem('rememberMe', 'true');
+    } else {
+      await AsyncStorage.removeItem('username');
+      await AsyncStorage.removeItem('password');
+      await AsyncStorage.setItem('rememberMe', 'false');
+    }
+
     login({ username, password }, (err) => {
       console.log({ err });
       alert("Invalid username or password");
@@ -78,8 +78,8 @@ const LoginScreen = () => {
         />
         <View style={styles.switchContainer}>
           <Switch
-            value={rememberUsername && rememberPassword}
-            onValueChange={handleValueChange}
+            value={rememberMe}
+            onValueChange={(value) => setRememberMe(value)}
             style={styles.switch}
           />
           <Text style={styles.label}>Remember Me</Text>
@@ -156,9 +156,6 @@ const styles = StyleSheet.create({
   },
   switch: {
     marginRight: 8,
-  },
-  label: {
-    color: "#FFFFFF",
   },
 });
 
