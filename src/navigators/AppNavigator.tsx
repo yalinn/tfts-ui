@@ -2,10 +2,8 @@ import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import Login from '../../app/login.jsx';
 import Register from '../../app/register.jsx';
-import AllRoutes from '../../app/(auth)/(root)/routes/index.jsx';
-import AdminSelectedRouteScreen from '../../src/components/AdminSelectedRouteScreen';
-import AdminRouteEditorScreen from '../../src/components/AdminRouteEditorScreen';
-import EditDriversScreen from '../../src/components/EditDriversScreen';
+import AllRoutes from '../../app/(auth)/(root)/(admin)/routes/index.jsx';
+import RouteDetails from '../../src/components/RouteDetails.jsx';
 
 const Stack = createStackNavigator();
 
@@ -13,9 +11,7 @@ function AllRoutesNavigator() {
   return (
     <Stack.Navigator>
       <Stack.Screen name="AllRoutes" component={AllRoutes} />
-      <Stack.Screen name="SelectedRouteScreen" component={AdminSelectedRouteScreen} />
-      <Stack.Screen name="RouteEditor" component={AdminRouteEditorScreen} />
-      <Stack.Screen name="EditDrivers" component={EditDriversScreen} />
+      <Stack.Screen name="RouteDetails" component={RouteDetails} />
     </Stack.Navigator>
   );
 }

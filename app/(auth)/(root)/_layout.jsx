@@ -10,6 +10,7 @@ export default function RootLayout() {
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,

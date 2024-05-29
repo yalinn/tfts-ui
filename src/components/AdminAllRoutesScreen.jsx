@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Button } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 import { getItem } from "@/utils/AsyncStorage";
@@ -77,62 +71,34 @@ const AdminAllRoutesScreen = () => {
     );
   }, [sortType, sortAsc, roads]);
 
+  const handleNavigate = (routeId) => {
+    console.log('Navigating to RouteDetails with routeId:', routeId);
+    navigation.navigate("RouteDetails", { routeId });
+  };
+
   return (
     <View style={styles.container}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          padding: 10,
-          backgroundColor: "#f0c54e",
-        }}
-      >
-        <TouchableOpacity
-          onPressIn={() => {
-            setSortType("type");
-            setSortAsc(!sortAsc);
-          }}
-        >
+      <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 10, backgroundColor: "#f0c54e" }}>
+        <TouchableOpacity onPressIn={() => { setSortType("type"); setSortAsc(!sortAsc); }}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPressIn={() => {
-            setSortType("date");
-            setSortAsc(!sortAsc);
-          }}
-        >
+        <TouchableOpacity onPressIn={() => { setSortType("date"); setSortAsc(!sortAsc); }}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Time</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPressIn={() => {
-            setSortType("route");
-            setSortAsc(!sortAsc);
-          }}
-        >
+        <TouchableOpacity onPressIn={() => { setSortType("route"); setSortAsc(!sortAsc); }}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
         </TouchableOpacity>
       </View>
       <FlatList
         data={roads}
         renderItem={({ item }) => (
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              padding: 10,
-            }}
-          >
+          <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 10 }}>
             <Text style={{ fontSize: 18 }}>{item.name}</Text>
             <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
-            <TouchableOpacity
-              onPressIn={() =>
-                navigation.navigate("SelectedRouteScreen", {
-                  routeId: item.id,
-                })
-              }
-            >
-              <Text>Details</Text>
-            </TouchableOpacity>
+            <Button
+              title="Details"
+              onPress={() => handleNavigate(item.id)}
+            />
           </View>
         )}
         keyExtractor={(item) => item.id}
