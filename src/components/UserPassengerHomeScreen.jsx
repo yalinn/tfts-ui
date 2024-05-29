@@ -89,6 +89,7 @@ const UserPassengerHomeScreen = () => {
   const [route, setRoute] = useState("Çankaya"); // Assuming default route is "Çankaya"
   const [routes, setRoutes] = useState([]);
   const [isRouteModalVisible, setIsRouteModalVisible] = useState(false);
+  const [isCarOnline, setIsCarOnline] = useState(false);
 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [isNotificationModalVisible, setIsNotificationModalVisible] =
@@ -105,6 +106,29 @@ const UserPassengerHomeScreen = () => {
   useEffect(() => {
     socket?.emit("join_route", { routeId: "1" });
   }, []);
+
+  useEffect(() => {
+    if (socket) {
+      socket.on("bus_location", (data) => {
+        if (data.route === route) {
+          setIsCarOnline(true);
+        }
+      });
+
+      socket.on("leave_route", (data) => {
+        if (data.route === route) {
+          setIsCarOnline(false);
+        }
+      });
+    }
+
+    return () => {
+      if (socket) {
+        socket.off("bus_location");
+        socket.off("leave_route");
+      }
+    };
+  }, [socket, route]);
 
   const handleSelectNotificationType = (type) => {
     setSelectedNotificationType((prevType) => (prevType === type ? null : type));
@@ -156,6 +180,9 @@ const UserPassengerHomeScreen = () => {
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
           Your Route is: {route}
         </Text>
+        <Text style={[styles.statusText, { color: isCarOnline ? "green" : "red" }]}>
+          {isCarOnline ? "En Route" : "Off Route"}
+        </Text>
       </View>
       <AppMap />
 
@@ -197,7 +224,7 @@ const UserPassengerHomeScreen = () => {
             activeOpacity={1}
             onPress={() => {}}
           >
-            {["Kaza", "Yolda Kalma", "Araç Gelmedi", "Ayakta Kalma"].map(
+            {["Kaza", "Yolda Kalma", "Araç Gelmedi", "Ayakta Kaldım"].map(
               (type) => (
                 <TouchableOpacity
                   key={type}
@@ -344,7 +371,8 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingBottom: 5,
     flexDirection: "row",
-    justifyContent: "center",
+    justifyContent: "space-between", // Align texts to left and right
+    alignItems: "center",
     backgroundColor: "#333333",
   },
   infoContainer: {
@@ -360,6 +388,10 @@ const styles = StyleSheet.create({
   infoText: {
     color: "#FFFFFF",
     fontSize: 20,
+  },
+  statusText: {
+    fontSize: 20,
+    fontWeight: "bold",
   },
   map: {
     flex: 1,
