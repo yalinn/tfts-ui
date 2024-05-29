@@ -36,19 +36,19 @@ export default function AppHeader() {
           />
         </TouchableOpacity>
       )}
-      <Image
-        source={require("@/assets/tftslogo.png")}
-        style={styles.logo}
-        resizeMode="contain"
-      />
+      <View style={styles.logoContainer}>
+        <Image
+          source={require("@/assets/tftslogo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      </View>
       <TouchableOpacity onPressIn={openPopUp} style={styles.popupTrigger}>
-        <View style={styles.iconContainer}>
-          <Image
-            source={require("@/assets/usericon.png")}
-            style={styles.userIcon}
-            resizeMode="contain"
-          />
-        </View>
+        <Image
+          source={require("@/assets/usericon.png")}
+          style={styles.userIcon}
+          resizeMode="contain"
+        />
       </TouchableOpacity>
       <Modal
         animationType="fade"
@@ -79,41 +79,45 @@ export default function AppHeader() {
 const styles = StyleSheet.create({
   header: {
     backgroundColor: "#f0c54e",
-    display: "flex",
+    flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    fontSize: 24,
     paddingVertical: 10,
+    paddingHorizontal: 20,
+    height: 70,
+  },
+  logoContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
   },
   logo: {
     width: 250,
-    height: 50,
+    height: 55,
   },
   backIcon: {
-    position: "absolute",
-    top: 25,
-    left: 20,
     width: 40,
     height: 40,
   },
   backButton: {
     position: "absolute",
-    top: 5,
+    top: 15,
     left: 10,
     backgroundColor: "#f0c54e",
     borderRadius: 5,
   },
   popupTrigger: {
     position: "absolute",
-    top: 15,
+    top: 0, 
     right: 0,
-    zIndex: 999,
     backgroundColor: "#f0c54e",
-    padding: 10,
     borderRadius: 5,
-  },
-  iconContainer: {
-    marginBottom: 10,
+    padding: 15,
   },
   userIcon: {
     width: 50,
@@ -138,6 +142,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
+    position: "absolute",
+    top: 30,
+    right: -20,
   },
   logoutButton: {
     backgroundColor: "red",
@@ -155,3 +162,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
+
