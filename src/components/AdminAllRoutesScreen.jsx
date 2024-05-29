@@ -44,10 +44,10 @@ const AdminAllRoutesScreen = () => {
       setRoads((roads) =>
         [...roads].sort((a, b) => {
           let comparison = 0;
-          if (a[sortType] > b[sortType]) {
-            comparison = 1;
-          } else if (a[sortType] < b[sortType]) {
-            comparison = -1;
+          if (sortType === "plates") {
+            comparison = a[sortType].length > b[sortType].length ? 1 : -1;
+          } else {
+            comparison = a[sortType] > b[sortType] ? 1 : -1;
           }
           return sortAsc ? comparison : -comparison;
         })
@@ -90,6 +90,20 @@ const AdminAllRoutesScreen = () => {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
       />
+      <View style={styles.footer}>
+        <TouchableOpacity
+          style={styles.footerButton}
+          onPress={() => navigation.navigate("EditRoutes")}
+        >
+          <Text style={styles.footerButtonText}>Edit Routes</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.footerButton}
+          onPress={() => navigation.navigate("EditDrivers")}
+        >
+          <Text style={styles.footerButtonText}>Edit Drivers</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
@@ -129,6 +143,24 @@ const styles = StyleSheet.create({
   },
   listContent: {
     backgroundColor: "#d7a948",
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    padding: 10,
+    backgroundColor: "#333333",
+  },
+  footerButton: {
+    backgroundColor: "#f0c54e",
+    padding: 15,
+    borderRadius: 5,
+    width: "45%",
+  },
+  footerButtonText: {
+    color: "#333333",
+    fontSize: 18,
+    fontWeight: "bold",
+    alignSelf: "center",
   },
 });
 
