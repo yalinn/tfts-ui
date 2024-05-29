@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   notificationText: {
-    fontSize: 18,
+    fontSize: 16,
     flex: 1,
     textAlign: "center",
   },

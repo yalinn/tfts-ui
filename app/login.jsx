@@ -1,6 +1,6 @@
 import { useAuth } from "@/contexts/AuthContext";
 import React, { useEffect, useState } from "react";
-import { View, TextInput, Button, StyleSheet, Image, Text, Switch } from "react-native";
+import { View, TextInput, StyleSheet, Image, Text, Switch, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { router } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -84,18 +84,14 @@ const LoginScreen = () => {
           />
           <Text style={styles.label}>Remember Me</Text>
         </View>
-        <View style={styles.loginButtonContainer}>
-          <Button title="Login" onPress={handleLogin} color="#f0c54e" />
-        </View>
+        <TouchableOpacity onPress={handleLogin} style={styles.loginButtonContainer}>
+          <Text style={styles.loginButtonText}>Login</Text>
+        </TouchableOpacity>
         <View>
           <Text style={styles.orText}>Or</Text>
-          <View style={styles.registerButtonContainer}>
-            <Button
-              title="Register"
-              onPress={() => navigation.navigate("register")}
-              color="#f0c54e"
-            />
-          </View>
+          <TouchableOpacity onPress={() => navigation.navigate("register")} style={styles.registerButtonContainer}>
+            <Text style={styles.registerButtonText}>Register</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </View>
@@ -128,26 +124,41 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
-    borderRadius: 5,
+    borderRadius: 10,
     width: "100%",
     marginBottom: 15,
     padding: 10,
     backgroundColor: "#FFFFFF",
   },
   loginButtonContainer: {
-    width: "100%",
-    height: 50,
-    marginTop: 100,
+    backgroundColor: "#f0c54e",
+    borderRadius: 10,
+    padding: 15,
+    alignItems: "center",
+    marginVertical: 10,
+  },
+  loginButtonText: {
+    color: "#333333",
+    fontSize: 18,
+    fontWeight: "bold",
   },
   orText: {
     color: "#FFFFFF",
-    marginBottom: 20,
+    padding: 10,
     fontSize: 16,
     textAlign: "center",
   },
   registerButtonContainer: {
-    width: "100%",
-    flexGrow: 1,
+    backgroundColor: "#f0c54e",
+    borderRadius: 10,
+    padding: 15,
+    alignItems: "center",
+    marginVertical: 10,
+  },
+  registerButtonText: {
+    color: "#333333",
+    fontSize: 18,
+    fontWeight: "bold",
   },
   switchContainer: {
     flexDirection: "row",
