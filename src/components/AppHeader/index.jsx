@@ -56,16 +56,21 @@ export default function AppHeader() {
         visible={isPopUpVisible}
         onRequestClose={closePopUp}
       >
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <TouchableOpacity onPressIn={closePopUp}>
-              <Text style={styles.closeText}>X</Text>
+        <TouchableOpacity
+          style={styles.centeredView}
+          activeOpacity={1}
+          onPressOut={closePopUp}
+        >
+          <TouchableOpacity
+            style={styles.modalView}
+            activeOpacity={1}
+            onPress={() => {}}
+          >
+            <TouchableOpacity onPressIn={logout} style={styles.logoutButton}>
+              <Text style={styles.logoutButtonText}>Logout</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPressIn={logout}>
-              <Text style={styles.optionText}>Logout</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
       </Modal>
     </View>
   );
@@ -134,9 +139,16 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-  closeText: {
-    alignSelf: "flex-end",
-    fontSize: 18,
+  logoutButton: {
+    backgroundColor: "red",
+    borderRadius: 5,
+    padding: 10,
+    alignItems: "center",
+  },
+  logoutButtonText: {
+    fontSize: 16,
+    color: "#fff",
+    fontWeight: "bold",
   },
   optionText: {
     paddingVertical: 8,

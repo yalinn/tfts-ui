@@ -129,7 +129,7 @@ async function fetchUsers() {
     console.log("Fetched users:", users); // Debug information
     return users;
   } catch (error) {
-    console.error("An error occurred while fetching the users.", error);
+    console.log("An error occurred while fetching the users.", error);
     return [];
   }
 }
@@ -293,9 +293,9 @@ const UserAdminHomeScreen = () => {
             <Marker
               coordinate={markerCoordinates}
               title="Selected Position"
-              description="ye"
+              description="Experimental marker"
             >
-              <Text>konum</Text>
+              <Text>Location</Text>
             </Marker>
           )}
         </MapView>
