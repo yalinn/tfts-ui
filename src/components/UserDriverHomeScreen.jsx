@@ -5,8 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
-  TextInput,
-  FlatList,
 } from "react-native";
 import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location";
@@ -16,7 +14,6 @@ import AppMap from "./AppMap";
 import busIcon from "../assets/busicon.png";
 import { getItem } from "@/utils/AsyncStorage";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigation } from "@react-navigation/native";
 
 const UserDriverHomeScreen = () => {
   const capacity = 10;
@@ -26,13 +23,6 @@ const UserDriverHomeScreen = () => {
   const [region, setRegion] = useState(null);
   const { location, setLocation } = useLocation();
   const { user } = useAuth();
-  const navigation = useNavigation();
-
-  const [routes, setRoutes] = useState([]);
-  const [filteredRoutes, setFilteredRoutes] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedRoute, setSelectedRoute] = useState(null);
-  const [isRouteSelectionVisible, setIsRouteSelectionVisible] = useState(false);
 
   useEffect(() => {
     socket.on("whereUat", (data) => {
@@ -83,92 +73,57 @@ const UserDriverHomeScreen = () => {
     }
   };
 
-  const fetchRoutes = async () => {
+  const [isNotificationModalVisible, setIsNotificationModalVisible] = useState(false);
+  const [selectedNotificationType, setSelectedNotificationType] = useState(null);
+
+  const handleSelectNotificationType = (type) => {
+    setSelectedNotificationType((prevType) => (prevType === type ? null : type));
+  };
+
+  const postReport = async (type, user, location, route) => {
     const token = await getItem("token");
     try {
-      const response = await fetch("https://tfts.yalin.app/roads", {
+      const response = await fetch("https://tfts.yalin.app/reports", {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({
+          type,
+          notifier: user.id,
+          location,
+          route,
+          plate: "06 C 2000", // Assuming the plate is constant
+        }),
       });
-      const data = await response.json();
-      setRoutes(data);
-      setFilteredRoutes(data);
+      if (!response.ok) {
+        throw new Error("Failed to send report");
+      }
     } catch (error) {
-      console.error("Error fetching routes: ", error);
-      setRoutes([]);
-      setFilteredRoutes([]);
+      console.error("Error sending notification: ", error);
     }
   };
 
-  const registerToLine = async (line) => {
-    const token = await getItem("token");
+  const handleSendNotification = () => {
+    console.log(`Sending ${selectedNotificationType} notification`);
     try {
-      const response = await fetch(`https://tfts.yalin.app/users/${user.id}/line`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ line }),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to register to line");
-      }
+      postReport(selectedNotificationType, user, location, "Batikent"); // Assuming route is "Batikent"
     } catch (error) {
-      console.error("Error registering to line: ", error);
+      console.error("Error sending notification: ", error);
     }
-  };
-
-  const unregisterFromLine = async () => {
-    const token = await getItem("token");
-    try {
-      const response = await fetch(`https://tfts.yalin.app/users/${user.id}/line`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      if (!response.ok) {
-        throw new Error("Failed to unregister from line");
-      }
-    } catch (error) {
-      console.error("Error unregistering from line: ", error);
-    }
+    setSelectedNotificationType(null);
+    setIsNotificationModalVisible(false);
   };
 
   useEffect(() => {
-    fetchRoutes();
-  }, []);
-
-  const handleSearch = (query) => {
-    setSearchQuery(query);
-    if (query === "") {
-      setFilteredRoutes(routes);
-    } else {
-      const filtered = routes.filter((route) =>
-        route.name.toLowerCase().includes(query.toLowerCase())
-      );
-      setFilteredRoutes(filtered);
+    if (isRouteStarted) {
+      socket.emit("start_route", {
+        routeId: "1",
+        location: getUserCurrentLocation(),
+      });
     }
-  };
-
-  const handleNavigateToRouteDetails = (routeId) => {
-    navigation.navigate("RouteDetails", { routeId });
-  };
-
-  const handleSelectRoute = (route) => {
-    setSelectedRoute(route);
-    registerToLine(route.name);
-    setIsRouteSelectionVisible(false);
-  };
-
-  const handleUnregister = () => {
-    unregisterFromLine();
-    setSelectedRoute(null);
-  };
+  }, [isRouteStarted]);
 
   return (
     <View style={styles.container}>
@@ -192,69 +147,54 @@ const UserDriverHomeScreen = () => {
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.button, { backgroundColor: "#f0c54e" }]}
-          onPress={() => setIsRouteSelectionVisible(true)}
+          onPress={() => setIsNotificationModalVisible((prev) => !prev)}
         >
           <Text style={[styles.buttonText, { fontSize: 20 }]}>
-            Change Current Route
+            Emergency Problem?
           </Text>
         </TouchableOpacity>
-        {selectedRoute && (
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: "#f0c54e" }]}
-            onPress={handleUnregister}
-          >
-            <Text style={[styles.buttonText, { fontSize: 20 }]}>
-              Unregister from Line
-            </Text>
-          </TouchableOpacity>
-        )}
       </View>
       <Modal
         animationType="fade"
         transparent={true}
-        visible={isRouteSelectionVisible}
-        onRequestClose={() => setIsRouteSelectionVisible(false)}
+        visible={isNotificationModalVisible}
+        onRequestClose={() => setIsNotificationModalVisible(false)}
       >
         <TouchableOpacity
-          style={styles.modalOverlay}
+          style={styles.notificationModalCenteredView}
           activeOpacity={1}
-          onPressOut={() => setIsRouteSelectionVisible(false)}
+          onPressOut={() => setIsNotificationModalVisible(false)}
         >
-          <View style={styles.modalView}>
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search routes"
-              value={searchQuery}
-              onChangeText={handleSearch}
-            />
-            <FlatList
-              data={filteredRoutes}
-              renderItem={({ item }) => (
-                <View style={styles.routeItem}>
-                  <Text style={styles.routeText}>{item.name}</Text>
-                  <TouchableOpacity
-                    style={styles.detailsButton}
-                    onPress={() => handleNavigateToRouteDetails(item.id)}
-                  >
-                    <Text style={styles.detailsButtonText}>Details</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.detailsButton}
-                    onPress={() => handleSelectRoute(item)}
-                  >
-                    <Text style={styles.detailsButtonText}>Select</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-              keyExtractor={(item) => item.id}
-            />
+          <TouchableOpacity
+            style={styles.notificationModalView}
+            activeOpacity={1}
+            onPress={() => {}}
+          >
+            {["Kaza", "Yolda Kalma", "Gecikme Var", "Ayakta Yolcu"].map(
+              (type) => (
+                <TouchableOpacity
+                  key={type}
+                  onPress={() => handleSelectNotificationType(type)}
+                  style={[
+                    styles.optionButton,
+                    selectedNotificationType === type && styles.selectedOption,
+                  ]}
+                >
+                  <Text style={styles.optionText}>{type}</Text>
+                </TouchableOpacity>
+              )
+            )}
             <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setIsRouteSelectionVisible(false)}
+              onPress={handleSendNotification}
+              disabled={!selectedNotificationType}
+              style={[
+                styles.sendButton,
+                !selectedNotificationType && styles.disabledSendButton,
+              ]}
             >
-              <Text style={styles.closeButtonText}>Close</Text>
+              <Text style={styles.sendButtonText}>Send Notification</Text>
             </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
     </View>
@@ -271,7 +211,7 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingBottom: 5,
     flexDirection: "row",
-    justifyContent: "center",
+    justifyContent: "space-between",
     backgroundColor: "#333333",
   },
   infoText: {
@@ -295,58 +235,55 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
   },
-  modalOverlay: {
+  notificationModalCenteredView: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
   },
-  modalView: {
-    width: "80%",
+  notificationModalView: {
+    width: "60%",
     backgroundColor: "#f0c54e",
     borderRadius: 15,
     padding: 10,
     alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
-  searchInput: {
-    backgroundColor: "#fff",
-    borderRadius: 5,
+  optionButton: {
+    backgroundColor: "#f0c54e",
+    borderRadius: 10,
     padding: 10,
-    marginVertical: 10,
+    marginVertical: 0,
     width: "100%",
-  },
-  routeItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000",
   },
-  routeText: {
+  selectedOption: {
+    backgroundColor: "#3333330f",
+  },
+  optionText: {
     fontSize: 16,
+    color: "#333333",
   },
-  detailsButton: {
-    backgroundColor: "#333333",
-    padding: 10,
+  sendButton: {
+    backgroundColor: "#32a852",
     borderRadius: 5,
+    padding: 10,
+    marginVertical: 5,
+    width: "100%",
     alignItems: "center",
-    marginHorizontal: 5,
   },
-  detailsButtonText: {
-    color: "#f0c54e",
+  disabledSendButton: {
+    backgroundColor: "#ccc",
+  },
+  sendButtonText: {
     fontSize: 16,
-  },
-  closeButton: {
-    backgroundColor: "#333333",
-    padding: 10,
-    borderRadius: 5,
-    alignItems: "center",
-    marginTop: 10,
-  },
-  closeButtonText: {
-    color: "#f0c54e",
-    fontSize: 18,
+    color: "#fff",
   },
 });
 
