@@ -1,20 +1,16 @@
 import { Fragment } from "react";
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { getItem } from "@/utils/AsyncStorage";
 
 export default function Page() {
   const { logout } = useAuth();
   const [notifications, setNotifications] = useState([]);
-  const [sortType, setSortType] = useState("");
+  const [groupedNotifications, setGroupedNotifications] = useState([]);
+  const [sortType, setSortType] = useState("route");
   const [sortAsc, setSortAsc] = useState(true);
+
   useEffect(() => {
     fetchNotifications().then((n) => {
       if (n?.error) {
@@ -24,46 +20,55 @@ export default function Page() {
       setNotifications(n || []);
     });
   }, []);
+
   useEffect(() => {
-    if (sortType) {
-      const count = notifications.filter(
-        (report) => report.type === sortType
-      ).length;
-      setReportCount(count);
+    groupNotifications(notifications);
+  }, [notifications, sortType, sortAsc]);
+
+  const groupNotifications = (notifications) => {
+    const grouped = notifications.reduce((acc, notification) => {
+      const { route, type } = notification;
+      if (!acc[route]) {
+        acc[route] = {};
+      }
+      if (!acc[route][type]) {
+        acc[route][type] = [];
+      }
+      acc[route][type].push(notification);
+      return acc;
+    }, {});
+
+    const groupedArray = [];
+    for (const route in grouped) {
+      for (const type in grouped[route]) {
+        groupedArray.push({
+          route,
+          type,
+          notifications: grouped[route][type],
+          count: grouped[route][type].length,
+          latest: grouped[route][type].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0].created_at
+        });
+      }
     }
-  }, [sortType, notifications]);
 
-  useEffect(() => {
-    setNotifications((notifications) =>
-      notifications.sort((a, b) => {
-        if (sortType === "") return 0;
-
+    if (sortType) {
+      groupedArray.sort((a, b) => {
         let comparison = 0;
         if (a[sortType] > b[sortType]) {
           comparison = 1;
         } else if (a[sortType] < b[sortType]) {
           comparison = -1;
         }
-
-        return sortAsc ? comparison : comparison * -1;
-      })
-    );
-  }, [sortType, sortAsc]);
-  /* const sortedNotifications = [...notifications].sort((a, b) => {
-    if (sortType === "") return 0;
-
-    let comparison = 0;
-    if (a[sortType] > b[sortType]) {
-      comparison = 1;
-    } else if (a[sortType] < b[sortType]) {
-      comparison = -1;
+        return sortAsc ? comparison : -comparison;
+      });
     }
 
-    return sortAsc ? comparison : comparison * -1;
-  }); */
+    setGroupedNotifications(groupedArray);
+  };
+
   const getTimePassed = (timestamp) => {
     const now = Date.now();
-    const timePassed = now - timestamp; // convert timestamp to milliseconds
+    const timePassed = now - timestamp;
     const secondsPassed = Math.floor(timePassed / 1000);
 
     if (secondsPassed < 60) {
@@ -84,63 +89,56 @@ export default function Page() {
   return (
     <Fragment>
       <View style={styles.container}>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            padding: 10,
-            backgroundColor: "#f0c54e",
-          }}
-        >
+        <View style={styles.header}>
           <TouchableOpacity
-            onPressIn={() => {
+            onPress={() => {
               setSortType("route");
               setSortAsc(!sortAsc);
             }}
+            style={styles.headerCell}
           >
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
+            <Text style={styles.headerText}>Route</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPressIn={() => {
-              setSortType("created_at");
-              setSortAsc(!sortAsc);
-            }}
-          >
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Time</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPressIn={() => {
+            onPress={() => {
               setSortType("type");
               setSortAsc(!sortAsc);
             }}
+            style={styles.headerCell}
           >
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
+            <Text style={styles.headerText}>Type</Text>
           </TouchableOpacity>
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>
-            {notifications.length}
-          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              setSortType("latest");
+              setSortAsc(!sortAsc);
+            }}
+            style={styles.headerCell}
+          >
+            <Text style={styles.headerText}>Latest</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              setSortType("count");
+              setSortAsc(!sortAsc);
+            }}
+            style={styles.headerCell}
+          >
+            <Text style={styles.headerText}>Count</Text>
+          </TouchableOpacity>
         </View>
         <FlatList
-          data={notifications}
-          renderItem={({ item }) => {
-            return (
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  padding: 10,
-                }}
-              >
-                <Text style={{ fontSize: 18 }}>{item.route}</Text>
-                <Text style={{ fontSize: 18 }}>
-                  {getTimePassed(new Date(item.created_at).getTime())}
-                </Text>
-                <Text style={{ fontSize: 18 }}>{item.type}</Text>
-              </View>
-            );
-          }}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ backgroundColor: "#d7a948" }}
+          data={groupedNotifications}
+          renderItem={({ item }) => (
+            <View style={styles.notificationItem}>
+              <Text style={styles.notificationText}>{item.route}</Text>
+              <Text style={styles.notificationText}>{item.type}</Text>
+              <Text style={styles.notificationText}>{getTimePassed(new Date(item.latest).getTime())}</Text>
+              <Text style={styles.notificationText}>{item.count}</Text>
+            </View>
+          )}
+          keyExtractor={(item, index) => index.toString()}
+          contentContainerStyle={styles.contentContainer}
         />
       </View>
     </Fragment>
@@ -170,74 +168,31 @@ const styles = StyleSheet.create({
     backgroundColor: "#333333",
   },
   header: {
-    backgroundColor: "#f0c54e",
-    display: "flex",
+    flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    fontSize: 24,
-    paddingVertical: 10,
-  },
-  logo: {
-    width: 250,
-    height: 50,
-  },
-  backIcon: {
-    position: "absolute",
-    top: 25,
-    left: 20,
-    width: 40,
-    height: 40,
-  },
-  backButton: {
-    position: "absolute",
-    top: 5,
-    left: 10,
-    backgroundColor: "#f0c54e",
-    borderRadius: 5,
-  },
-  popupTrigger: {
-    position: "absolute",
-    top: 15,
-    right: 0,
-    zIndex: 999,
-    backgroundColor: "#f0c54e",
     padding: 10,
-    borderRadius: 5,
+    backgroundColor: "#f0c54e",
   },
-  iconContainer: {
-    marginBottom: 10,
-  },
-  userIcon: {
-    width: 50,
-    height: 50,
-  },
-  centeredView: {
+  headerCell: {
     flex: 1,
-    justifyContent: "flex-start",
-    alignItems: "flex-end",
-    marginTop: 30,
-    marginRight: 20,
+    alignItems: "center",
   },
-  modalView: {
-    backgroundColor: "#f0c54e",
-    borderRadius: 5,
-    padding: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  closeText: {
-    alignSelf: "flex-end",
+  headerText: {
     fontSize: 18,
+    fontWeight: "bold",
   },
-  optionText: {
-    paddingVertical: 8,
-    fontSize: 16,
+  contentContainer: {
+    backgroundColor: "#d7a948",
+  },
+  notificationItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    padding: 10,
+  },
+  notificationText: {
+    fontSize: 18,
+    flex: 1,
+    textAlign: "center",
   },
 });
 

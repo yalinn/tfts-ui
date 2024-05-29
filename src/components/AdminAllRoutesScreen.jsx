@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Button } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 import { getItem } from "@/utils/AsyncStorage";
@@ -83,7 +83,7 @@ const AdminAllRoutesScreen = () => {
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Type</Text>
         </TouchableOpacity>
         <TouchableOpacity onPressIn={() => { setSortType("date"); setSortAsc(!sortAsc); }}>
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Time</Text>
+          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Shuttles</Text>
         </TouchableOpacity>
         <TouchableOpacity onPressIn={() => { setSortType("route"); setSortAsc(!sortAsc); }}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Route</Text>
@@ -95,10 +95,12 @@ const AdminAllRoutesScreen = () => {
           <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 10 }}>
             <Text style={{ fontSize: 18 }}>{item.name}</Text>
             <Text style={{ fontSize: 18 }}>{item.plates.length}</Text>
-            <Button
-              title="Details"
+            <TouchableOpacity
+              style={styles.detailsButton}
               onPress={() => handleNavigate(item.id)}
-            />
+            >
+              <Text style={styles.detailsButtonText}>Details</Text>
+            </TouchableOpacity>
           </View>
         )}
         keyExtractor={(item) => item.id}
@@ -112,6 +114,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#333333",
+  },
+  detailsButton: {
+    backgroundColor: "#f0c54e",
+    padding: 10,
+    borderRadius: 5,
+  },
+  detailsButtonText: {
+    color: "#333333",
+    fontSize: 16,
+    fontWeight: "bold",
   },
   header: {
     backgroundColor: "#f0c54e",
