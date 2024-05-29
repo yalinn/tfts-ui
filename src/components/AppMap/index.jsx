@@ -18,6 +18,7 @@ export default function AppMap() {
     latitudeDelta: 0.01,
     longitudeDelta: 0.01,
   });
+
   function onBusMessage(message) {
     console.log({ "Bus message": message });
     setBusList((busList) => [
@@ -25,6 +26,7 @@ export default function AppMap() {
       message,
     ]);
   }
+
   useEffect(() => {
     if (!!socket) {
       socket.on("bus_location", onBusMessage);
@@ -36,6 +38,7 @@ export default function AppMap() {
       if (!!socket) socket.off("bus_location");
     };
   }, [socket]);
+
   useEffect(() => {
     console.log({ location });
     let driverInterval;
@@ -104,7 +107,7 @@ export default function AppMap() {
               longitude: location.longitude,
             }}
             title="Your Location"
-            // description="Here you are"
+            image={user?.userType === "driver" ? busIcon : undefined}
           />
           <Circle
             center={{

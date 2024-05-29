@@ -17,6 +17,8 @@ import * as Location from "expo-location";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useRouter } from "expo-router";
 import busIcon from "../assets/busicon.png";
+import App from "app/(auth)/(root)";
+import AppMap from "./AppMap";
 
 const dummyNotifications = [
   {
@@ -247,48 +249,7 @@ const UserAdminHomeScreen = () => {
           keyExtractor={(item) => item.id}
         />
       </View>
-      <View style={styles.mapContainer}>
-        <MapView
-          provider={PROVIDER_GOOGLE}
-          style={styles.map}
-          initialRegion={{
-            latitude: 39.92113,
-            longitude: 32.85399,
-            latitudeDelta: 0.01,
-            longitudeDelta: 0.01,
-          }}
-          region={region}
-          onPress={handlePress}
-        >
-          {userLocation && (
-            <Marker
-              coordinate={userLocation}
-              title="Your Location"
-              description="Here you are"
-              image={busIcon}
-            />
-          )}
-          {fooEvents
-            .filter((foo) => foo.location)
-            .map((foo) => (
-              <Marker
-                key={foo.driverId}
-                coordinate={foo.location}
-                title={"Driver: " + foo.driverId}
-                description="Here you are"
-              />
-            ))}
-          {markerCoordinates && (
-            <Marker
-              coordinate={markerCoordinates}
-              title="Selected Position"
-              description="Experimental marker"
-            >
-              <Text>Location</Text>
-            </Marker>
-          )}
-        </MapView>
-      </View>
+      <AppMap />
 
       <Modal
         animationType="fade"
