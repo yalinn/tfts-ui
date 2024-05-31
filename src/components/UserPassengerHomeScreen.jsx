@@ -7,13 +7,11 @@ import {
   Modal,
   FlatList,
 } from "react-native";
-import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 
 import { useLocation } from "@/contexts/Location";
 import { useAuth } from "@/contexts/AuthContext";
 import { getItem } from "@/utils/AsyncStorage";
-import busIcon from "@/assets/busicon.png";
-import userIcon from "@/assets/usericon.png";
+
 import AppMap from "./AppMap";
 import { useSocket } from "@/contexts/SocketContext";
 
@@ -29,7 +27,7 @@ async function postReport(type, user, location, route) {
       body: JSON.stringify({
         notifier: user.id,
         type: type,
-        plate: "06 C 123",
+        plate: "06 C 2000",
         route: route,
         location: {
           latitude: location.latitude,
@@ -81,12 +79,10 @@ async function registerToRoute(userId, routeId) {
 }
 
 const UserPassengerHomeScreen = () => {
-  const capacity = 10;
-  const [userCount, setUserCount] = useState(7);
   const { logout, user } = useAuth();
   const { location } = useLocation();
   const { socket } = useSocket();
-  const [route, setRoute] = useState("Çankaya"); // Assuming default route is "Çankaya"
+  const [route, setRoute] = useState("Çankaya"); // Default route is "Çankaya"
   const [routes, setRoutes] = useState([]);
   const [isRouteModalVisible, setIsRouteModalVisible] = useState(false);
   const [isCarOnline, setIsCarOnline] = useState(false);

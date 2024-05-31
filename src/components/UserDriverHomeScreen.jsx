@@ -6,20 +6,16 @@ import {
   TouchableOpacity,
   Modal,
 } from "react-native";
-import MapView, { PROVIDER_GOOGLE, Marker } from "react-native-maps";
 import * as Location from "expo-location";
 import { socket } from "@/contexts/SocketContext/socket";
 import { useLocation } from "@/contexts/Location";
 import AppMap from "./AppMap";
-import busIcon from "../assets/busicon.png";
 import { getItem } from "@/utils/AsyncStorage";
 import { useAuth } from "@/contexts/AuthContext";
 
 const UserDriverHomeScreen = () => {
-  const capacity = 10;
-  const [userCount, setUserCount] = useState(0);
+  
   const [isRouteStarted, setIsRouteStarted] = useState(false);
-  const [isCarFull, setIsCarFull] = useState(false);
   const [region, setRegion] = useState(null);
   const { location, setLocation } = useLocation();
   const { user } = useAuth();
@@ -132,7 +128,7 @@ const UserDriverHomeScreen = () => {
           Plate: 06 C 2000
         </Text>
         <Text style={[styles.infoText, { color: "#f0c54e" }]}>
-          Rota: Batikent
+          Rota: Çankaya
         </Text>
       </View>
       <AppMap />
